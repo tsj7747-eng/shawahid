@@ -415,9 +415,9 @@ th{color:var(--muted);font-weight:600;font-size:11px}
 <script>
 "use strict";
 /* ================= إعدادات المنتج والتخزين ================= */
-var PRODUCT="SHAWAHID",VERSION="1",SELLER_WA="966535677847";
+var PRODUCT="SHAWAHID",VERSION="1",SELLER_WA="966533243387";
 /* رقم إصدار البرنامج للمستخدم (غير رقم الترخيص VERSION) */
-var APP_VER="1.7";
+var APP_VER="1.8";
 var PUBLIC_KEY={"kty": "EC", "x": "lhhgqnPakrm0Th_UjGXUSFIZUG8Al2ymWhC0-aDv2zI", "y": "aD_FeunDFVqxvxaLmeWBF_83h3hfIDRs9SyOqF9aJ18", "crv": "P-256"};
 var LS_STATE="sh_state_v1",LS_DEV="sh-device",LS_LIC="sh-lic";
 var IS_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
@@ -1509,7 +1509,7 @@ function licMoved(code, key, device, start){ var o = licBox('<h3>الاشترا�
     licCall(code, key, device, true).then(function(r){ if (r.ok) return licStore(code, key).then(function(){ o.remove(); start(); licButton(); }); st.textContent = r.error === 'too_many_moves' ? LIC_MOVES : 'تعذّر النقل.'; }).catch(function(){ st.textContent = 'تحقق من الإنترنت ثم أعد المحاولة.'; }); }; }
 // خانة نقل الاشتراك في شاشة التفعيل
 function licOldBox(device, start){ licCss(); if (document.getElementById('oldSub')) return; var d = document.createElement('details'); d.id = 'oldSub'; document.getElementById('gate').appendChild(d);
-  var lost = 'https://wa.me/966535677847?text=' + encodeURIComponent('السلام عليكم، أحتاج استعادة رمز اشتراكي في «' + LIC_NAME + '».');
+  var lost = 'https://wa.me/966533243387?text=' + encodeURIComponent('السلام عليكم، أحتاج استعادة رمز اشتراكي في «' + LIC_NAME + '».');
   d.innerHTML = '<summary>عندي اشتراك سابق: نقله إلى هذا الجهاز</summary><p>تجد الرمز والمفتاح في الجهاز القديم من زر «رمز الاشتراك»، أو في رسالة التفعيل.</p><input id="oldC" placeholder="رمز الاشتراك XXXX-XXXX" autocomplete="off"><textarea id="oldK" rows="3" placeholder="مفتاح التفعيل" spellcheck="false"></textarea><div class="row"><button class="btn" id="oldBtn" type="button">نقل الاشتراك</button></div><div class="status" id="oldSt" role="status"></div><p><a href="' + lost + '" target="_blank" rel="noopener">فقدت الرمز؟ استعده من البائع</a></p>';
   d.querySelector('#oldBtn').onclick = function(){ var st = d.querySelector('#oldSt'), code = d.querySelector('#oldC').value.trim().toUpperCase(), key = d.querySelector('#oldK').value.trim(); st.textContent = 'جارٍ التحقق…';
     Promise.resolve(verifyKey(code, key)).then(function(ok){ if (!ok) { st.textContent = 'الرمز والمفتاح غير متطابقين.'; return; }
@@ -1528,13 +1528,13 @@ function licBoot(device, start, gate){ return Promise.all([idbGet('licCode'), id
 /* مسطرة — التفعيل السريع برقم الجوال (مشترك بين كل المنتجات؛ المصدر: منصة المدير/shared/actw.js)
    mstAct({p, code, name, el, before, expired, askSchool, onKey(key, until)}) */
 function mstAct(o){
-  var API = 'https://mudeer-api.khuf-school.workers.dev/api/act/', SELLER = '966535677847';
+  var API = 'https://mudeer-api.khuf-school.workers.dev/api/act/', SELLER = '966533243387';
   if (!document.getElementById('mstActCss')) { var css = document.createElement('style'); css.id = 'mstActCss';
     css.textContent = '.mstAct{direction:rtl;text-align:right;background:linear-gradient(135deg,#0b3a8c,#1d6fe0);color:#fff;border-radius:16px;padding:16px;margin:0 0 14px;font-family:inherit;line-height:1.7;box-shadow:0 6px 20px rgba(11,58,140,.18)}'
       + '.mstAct h3{margin:0 0 4px;font-size:18px;color:#fff}.mstAct p{margin:4px 0;color:#eaf1ff;font-size:14.5px}.mstAct label{display:block;font-weight:700;margin:8px 0 3px;color:#fff;font-size:14px}'
       + '.mstAct input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:0;background:#fff;color:#14203a}'
       + '.mstAct button,.mstAct a.mb{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-weight:800;font-size:15px;padding:11px 16px;border-radius:11px;border:0;cursor:pointer;margin:10px 0 0 6px;text-decoration:none}'
-      + '.mstAct .mg{background:#d4a62a;color:#1b1400}.mstAct .mw{background:#1fa855;color:#fff}.mstAct .ml{background:transparent;color:#cfe0ff;padding:6px 0;font-weight:600;font-size:13px;text-decoration:underline}'
+      + '.mstAct .mg,#mstPan .mstAct .mg{background:#d4a62a!important;color:#1b1400!important}#mstPan .mstAct .mw{background:#1fa855!important}#mstPan .mstAct label{color:#fff!important}#mstPan .mstAct input{font-size:16px!important;padding:9px 12px!important;width:100%!important}.mstAct .mw{background:#1fa855;color:#fff}.mstAct .ml{background:transparent;color:#cfe0ff;padding:6px 0;font-weight:600;font-size:13px;text-decoration:underline}'
       + '.mstAct .ms{min-height:20px;font-weight:700;margin-top:6px;color:#ffe08a}.mstAct .mx{background:rgba(255,255,255,.12);border-radius:10px;padding:8px 10px;margin-top:8px}'
       + '.mstAct .mspin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:mstsp 1s linear infinite;vertical-align:-2px}@keyframes mstsp{to{transform:rotate(360deg)}}'
       + '.mstAct .mcode{direction:ltr;display:inline-block;font-weight:800;letter-spacing:1px}';
@@ -1551,7 +1551,7 @@ function mstAct(o){
   function form(msg){
     box.innerHTML = '<h3>⚡ التفعيل السريع — بدون أكواد</h3>' + (o.expired ? '<p class="mx">انتهى اشتراكك. اطلب التجديد هنا وسيعمل البرنامج تلقائيًا بعد التفعيل، وبياناتك محفوظة.</p>' : '')
       + '<p>اكتب رقم جوالك واضغط «طلب التفعيل»، ثم أرسل إيصال الدفع للبائع بالواتساب، ويتفعّل البرنامج هنا تلقائيًا.</p>'
-      + '<label>رقم الجوال</label><input class="mp" type="tel" inputmode="tel" dir="ltr" placeholder="05xxxxxxxx" value="' + esc(ls('mstActPhone')) + '">'
+      + '<label>رقم الجوال</label><input class="mp" type="text" inputmode="numeric" autocomplete="off" maxlength="16" dir="ltr" placeholder="05xxxxxxxx أو 5xxxxxxxx" value="' + esc(ls('mstActPhone')) + '">'
       + '<label>الاسم (اختياري)</label><input class="mn" value="' + esc(ls('mstActName')) + '">'
       + (o.askSchool ? '<label>اسم المدرسة (اختياري)</label><input class="mh" value="' + esc(ls('mstActSchool')) + '">' : '')
       + '<button type="button" class="mg mgo">طلب التفعيل</button><div class="ms">' + (msg || '') + '</div>';
