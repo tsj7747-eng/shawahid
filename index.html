@@ -417,7 +417,7 @@ th{color:var(--muted);font-weight:600;font-size:11px}
 /* ================= إعدادات المنتج والتخزين ================= */
 var PRODUCT="SHAWAHID",VERSION="1",SELLER_WA="966533243387";
 /* رقم إصدار البرنامج للمستخدم (غير رقم الترخيص VERSION) */
-var APP_VER="2.3";
+var APP_VER="2.4";
 var PUBLIC_KEY={"kty": "EC", "x": "lhhgqnPakrm0Th_UjGXUSFIZUG8Al2ymWhC0-aDv2zI", "y": "aD_FeunDFVqxvxaLmeWBF_83h3hfIDRs9SyOqF9aJ18", "crv": "P-256"};
 var LS_STATE="sh_state_v1",LS_DEV="sh-device",LS_LIC="sh-lic";
 var IS_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
@@ -1978,6 +1978,7 @@ renderDash=function(){var box=$("#dashBody");if(!box)return;
     '<circle cx="60" cy="60" r="50" fill="none" stroke="#f2c14e" stroke-width="10" stroke-linecap="round" stroke-dasharray="314.2" stroke-dashoffset="'+(314.2*(1-Math.max(ready,1)/100))+'" transform="rotate(-90 60 60)"/></svg><div><b>'+AR(ready)+'٪</b><small>الجاهزية</small></div></div></div>'+
     (ns?'<div class="nxt"><span class="nxi">'+ICO[ns.e.n]+'</span><div><small>خطوتك التالية</small><b>'+esc(ns.e.b[ns.i])+'</b><span>'+esc(ns.e.t)+'</span></div><button class="btn" data-fe="'+ns.e.n+'" data-fk="'+ns.k+'">وثّقه</button></div>':"")+
     '<div class="qa"><button data-scr="add"><span>📷</span>أضف شاهد</button><button data-scr="st"><span>🎯</span>طبّق استراتيجية</button><button data-sub="rp"><span>📄</span>اطبع ملفي</button></div>'+
+    '<button class="mdrb" data-dmdr><span>📤</span><b>أرسل شواهدي إلى منصة المدير</b><small>تصل لملفك عند المدير مرتبة بالمعايير والبنود</small></button>'+
     '<div class="sech"><h3>عناصر ملفك</h3><small>'+AR(fl)+' مرفق · '+AR((S.x.log||[]).length)+' استراتيجية</small></div><div class="elist">'+elRows()+'</div>'+
     '<details class="rvd"><summary>📋 المراجعة المرحلية بالتفصيل</summary><div class="tblw"><table class="rv"><thead><tr><th>العنصر</th><th>الوزن</th><th>التقدم</th><th>المستوى</th><th>الخطوة القادمة</th></tr></thead><tbody>'+
     EL.map(function(e){var s=elStat(e);return '<tr><td>'+esc(e.t)+'</td><td>'+AR(e.w)+'٪</td><td><b>'+AR(s.pct)+'٪</b></td><td>'+lvlChip(s.a)+'</td><td class="na">'+esc(nextAct(e,s))+'</td></tr>';}).join("")+
@@ -2023,7 +2024,7 @@ function openEl(n,k){FOC=Number(n);Q="";var q=$("#q");if(q)q.value="";goTab("el"
   ".hring{position:relative;width:108px;height:108px;flex:0 0 auto;z-index:1}.hring svg{width:108px;height:108px}.hring>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.hring b{font-size:25px}.hring small{font-size:11px;opacity:.85}",
   "#perSw .psw{margin:10px 0 0}",
   ".nxt{display:flex;align-items:center;gap:12px;margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;box-shadow:0 2px 10px rgba(0,0,0,.04)}.nxt>div{flex:1;min-width:0}.nxt small{color:var(--gold);font-weight:700;font-size:11.5px}.nxt b{display:block;font-size:14px;line-height:1.5}.nxt span{font-size:11.5px;color:var(--muted)}.nxi{font-size:28px}",
-  ".qa{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}.qa button{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:14px 6px;font-weight:600;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 2px 8px rgba(0,0,0,.04)}.qa span{font-size:26px}",
+  ".mdrb{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:right;width:100%;margin-top:10px;border:1.5px solid #0B6B55;background:linear-gradient(135deg,#e8f5f0,#fff);border-radius:18px;padding:12px 14px;font:inherit;color:inherit;cursor:pointer}.mdrb span{grid-row:1/3;font-size:24px}.mdrb b{font-size:14px;color:#0B6B55}.mdrb small{font-size:11.5px;opacity:.75}.qa{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}.qa button{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:14px 6px;font-weight:600;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 2px 8px rgba(0,0,0,.04)}.qa span{font-size:26px}",
   ".sech{display:flex;justify-content:space-between;align-items:baseline;margin:18px 2px 8px}.sech h3{font-size:16px}.sech small{color:var(--muted)}",
   ".elist{display:flex;flex-direction:column;gap:8px}.erow{display:flex;align-items:center;gap:12px;width:100%;text-align:right;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:11px 13px;font:inherit;color:var(--ink)}.erow:active{transform:scale(.99)}",
   ".eic{width:42px;height:42px;border-radius:13px;background:var(--brandS);display:grid;place-items:center;font-size:21px;flex:0 0 auto}.eic.big{width:54px;height:54px;font-size:28px;border-radius:16px}",
@@ -2063,6 +2064,7 @@ function openEl(n,k){FOC=Number(n);Q="";var q=$("#q");if(q)q.value="";goTab("el"
   var row=function(ic,t,s,attr){return '<button class="mrow" '+attr+'><span>'+ic+'</span><div><b>'+t+'</b><small>'+s+'</small></div><span class="chv">‹</span></button>';};
   mo.innerHTML='<div class="sbk"><h2>المزيد</h2></div><div class="mlist">'+
     row("📄","الطباعة والتصدير","PDF كامل بالمرفقات، والنسخة الاحتياطية",'data-sub="rp"')+
+    row("📤","إرسال شواهدي إلى منصة المدير","ترسل الجديد والمعدّل فقط، بالبنود والمرفقات",'data-dmdr')+
     row("👁️","نسخة للمدير أو المشرف","ملف يفتح في أي جهاز للاطلاع فقط",'data-dsup')+
     row("📈","أولويات الرفع","البنود اللي ترفع درجتك أكثر",'data-sub="pr"')+
     row("✍️","مساعد صياغة الشواهد","اكتب بكلامك ويصيغها لك",'data-sub="ai"')+
