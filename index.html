@@ -417,7 +417,7 @@ th{color:var(--muted);font-weight:600;font-size:11px}
 /* ================= إعدادات المنتج والتخزين ================= */
 var PRODUCT="SHAWAHID",VERSION="1",SELLER_WA="966533243387";
 /* رقم إصدار البرنامج للمستخدم (غير رقم الترخيص VERSION) */
-var APP_VER="2.1";
+var APP_VER="2.2";
 var PUBLIC_KEY={"kty": "EC", "x": "lhhgqnPakrm0Th_UjGXUSFIZUG8Al2ymWhC0-aDv2zI", "y": "aD_FeunDFVqxvxaLmeWBF_83h3hfIDRs9SyOqF9aJ18", "crv": "P-256"};
 var LS_STATE="sh_state_v1",LS_DEV="sh-device",LS_LIC="sh-lic";
 var IS_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
@@ -1790,7 +1790,7 @@ function liveRender(){if(!L)return;var m=L.m,s=STR[L.si]||{n:L.s,s:[]};
 function tick(){if(!L||!L.tm.run)return;L.tm.left-=1;
   if(L.tm.left<=0){L.tm.left=0;L.tm.run=false;clearInterval(tmT);beep();
     if(L.m==="tps"&&L.ph3<2){L.ph3++;L.tm.left=L.tm.d=L.ph3===1?120:90;}liveRender();return;}
-  var c=$("#liveIn .tmr");if(!c){liveRender();return;}c.querySelector(".tbig").textContent=fmt(L.tm.left);
+  var c=$("#liveIn .tmr");if(!c){if(!$("#liveIn .lend"))liveRender();return;}c.querySelector(".tbig").textContent=fmt(L.tm.left);
   c.querySelector(".tbar>i").style.width=(L.tm.d?100*L.tm.left/L.tm.d:0)+"%";c.classList.toggle("warn",L.tm.left<=10);}
 function beep(){try{var a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);
   g.gain.setValueAtTime(.25,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.9);o.start();o.stop(a.currentTime+.9);}catch(e){}}
@@ -1809,7 +1809,7 @@ function addPhotos(){var inp=document.createElement("input");inp.type="file";inp
     fs.forEach(function(f,k){ch=ch.then(function(){return compressImg(f);}).then(function(cf){
       var nf=new File([cf],"صورة "+L.s+" "+AR(L.ph.length+1)+".jpg",{type:cf.type||"image/jpeg"});return saveFile(nf);}).then(function(r){if(r){L.ph.push(r.id);save();}});});
     ch.then(liveRender);};inp.click();}
-function liveEnd(){var it=stItem(L.s),f=findK(it);
+function liveEnd(){var it=stItem(L.s),f=findK(it);L.tm.run=false;clearInterval(tmT);
   $("#liveIn").innerHTML='<div class="lend"><h2>✓ إنهاء الحصة وتوثيقها</h2><div class="kp kp2">'+
     '<div><b>'+AR(L.n)+'</b><small>طالبًا</small></div><div><b>'+AR(L.groups.length||"—")+'</b><small>'+(L.m==="tps"?"أزواج":"مجموعات")+'</small></div>'+
     '<div><b>'+AR(L.qs.length+(L.q?1:0))+'</b><small>أسئلة</small></div><div><b>'+AR(Object.keys(L.part).length||L.ideas.length||L.ex[0]+L.ex[1]+L.ex[2])+'</b><small>'+(L.m==="ideas"?"أفكار":L.m==="exit"?"بطاقات":"مشاركات")+'</small></div><div><b>'+AR(L.ph.length)+'</b><small>صور</small></div></div>'+
