@@ -417,7 +417,7 @@ th{color:var(--muted);font-weight:600;font-size:11px}
 /* ================= إعدادات المنتج والتخزين ================= */
 var PRODUCT="SHAWAHID",VERSION="1",SELLER_WA="966533243387";
 /* رقم إصدار البرنامج للمستخدم (غير رقم الترخيص VERSION) */
-var APP_VER="2.7";
+var APP_VER="2.7.1";
 var PUBLIC_KEY={"kty": "EC", "x": "lhhgqnPakrm0Th_UjGXUSFIZUG8Al2ymWhC0-aDv2zI", "y": "aD_FeunDFVqxvxaLmeWBF_83h3hfIDRs9SyOqF9aJ18", "crv": "P-256"};
 var LS_STATE="sh_state_v1",LS_DEV="sh-device",LS_LIC="sh-lic";
 var IS_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
@@ -2430,16 +2430,27 @@ function wsTest(ui){var P=wsS().p[WSP],sb=wsSub(P.g,P.s),u=sb.u[ui],D=WSC[sb.f]|
 
 /* ---------- ملف متابعة الطلاب (إتقان دروس المنهج + الدرجات) ---------- */
 var TK={c:null,g:null,s:null,u:0,l:0,v:"m"};
-var DEF_GR=[{n:"المشاركة والتفاعل",m:10},{n:"الواجبات",m:10},{n:"الاختبارات القصيرة",m:20},{n:"المهام الأدائية",m:10},{n:"الاختبار النهائي",m:50}];
+var GR_T=[{n:"اختبار الفترة الأولى",m:10,d:"اختبار تحريري لمهارات الفترة الأولى"},{n:"اختبار الفترة الثانية",m:10,d:"اختبار تحريري لمهارات الفترة الثانية"}],GR_F={n:"الاختبار النهائي",m:40,d:"اختبار نهاية الفصل"};
+var GR_TASKS={
+ lang:[{n:"القراءة الجهرية",m:10,d:"يقرأ نصوص الدروس قراءة سليمة معبّرة مراعيًا الحركات والمدود"},{n:"الإملاء والخط",m:10,d:"يكتب الإملاء المنظور والاختباري ويطبق قواعد الخط في الكراسة"},{n:"التعبير الشفهي والكتابي",m:10,d:"يتحدث ويكتب جملًا وفقرات قصيرة حول موضوعات الوحدات"},{n:"الواجبات والأنشطة",m:10,d:"ينجز واجبات كتاب النشاط وأوراق العمل في وقتها"}],
+ qur:[{n:"حفظ المقاطع المقررة",m:20,d:"يسمّع مقاطع سور الحفظ المقررة غيبًا (تُحسب تلقائيًا من متابعة الحفظ)",auto:1},{n:"التلاوة والتجويد",m:10,d:"يتلو سور التلاوة نظرًا تلاوة صحيحة مراعيًا أحكام التجويد المقررة"},{n:"المراجعة والتسميع",m:10,d:"يراجع ما سبق حفظه ويسمّعه دوريًا دون أخطاء"}],
+ math:[{n:"الواجبات",m:10,d:"يحل تمارين كتاب الطالب وكتاب التمارين المطلوبة"},{n:"المشاركة والتفاعل",m:10,d:"يشارك في الحل على السبورة ويشرح طريقته"},{n:"الأنشطة والتطبيقات الصفية",m:10,d:"ينجز أوراق العمل والأنشطة باستعمال المحسوسات"},{n:"مهمة أدائية / مشروع",m:10,d:"ينفذ مهمة تطبيقية من واقع حياته (قياس، نقود، جمع بيانات…)"}],
+ def:[{n:"الواجبات",m:10,d:"ينجز الواجبات المنزلية في وقتها"},{n:"المشاركة والتفاعل",m:10,d:"يشارك في النقاش والأنشطة الصفية"},{n:"الأنشطة الصفية",m:10,d:"ينجز أوراق العمل والتطبيقات داخل الفصل"},{n:"مشروع أو بحث",m:10,d:"ينفذ مشروعًا أو بحثًا قصيرًا مرتبطًا بالمنهج"}]};
+function defGr(){var k=isQur()?"qur":/لغتي|العربية/.test(TK.s||"")?"lang":/الرياضيات/.test(TK.s||"")?"math":"def";return GR_T.concat(GR_TASKS[k],[GR_F]);}
+var SURA={"الليل":21,"الشمس":15,"البلد":20,"الفجر":30,"الغاشية":26,"الأعلى":19,"الطارق":17,"البروج":22,"المطففين":36,"الانفطار":19,"الإنفطار":19,"التكوير":29,"عبس":42,"النازعات":46,"الانشقاق":25,"الإنشقاق":25,"النبأ":40,"المرسلات":50,"الإنسان":31,"القيامة":40,"المدثر":56,"المزمل":20,"الجن":28,"نوح":28,"المعارج":44,"الحاقة":52,"القلم":52,"الملك":30,"التحريم":12,"الطلاق":12,"التغابن":18,"المنافقون":11,"الجمعة":11,"الصف":14,"الممتحنة":13,"الحشر":24,"المجادلة":22,"الحديد":29,"الواقعة":96,"الرحمن":78,"القمر":55,"النجم":62,"الطور":49,"الذاريات":60,"ق":45,"البينة":8,"القدر":5,"العلق":19,"التين":8,"الشرح":8,"الضحى":11,"الزلزلة":8,"العاديات":11,"القارعة":11,"التكاثر":8,"العصر":3,"الهمزة":9,"الفيل":5,"قريش":4,"الماعون":7,"الكوثر":3,"الكافرون":6,"النصر":3,"المسد":5,"الإخلاص":4,"الفلق":5,"الناس":6,"الفاتحة":7};
+function suraSegs(name,tl){var t=String(name).trim(),n=SURA[t],ov=(TL().segs||{})[t];
+  if(ov&&ov.length)return ov.map(function(r){return r[0]===1&&r[1]===n?"سورة "+t+" كاملة ("+AR(n)+" آية)":"سورة "+t+": الآيات "+AR(r[0])+"–"+AR(r[1]);});if(!n)return [t];var per=tl?15:8,k=Math.max(1,Math.round(n/per)),out=[],a=1;
+  for(var i=0;i<k;i++){var b=i===k-1?n:Math.round(n*(i+1)/k);out.push("سورة "+t+": الآيات "+AR(a)+"–"+AR(b));a=b+1;}return k===1?["سورة "+t+" كاملة ("+AR(n)+" آية)"]:out;}
 var QUR_ST=["ممتاز","جيد جدًا","جيد","يحتاج متابعة"],MST=["أتقن","جزئيًا","لم يتقن"];
 function trk(){if(!TL().trk||typeof TL().trk!=="object")TL().trk={};return TL().trk;}
 function tkKey(){return TK.c+"|"+TK.g+"|"+TK.s;}
 function tkRec(){var t=trk(),k=tkKey();if(!t[k])t[k]={m:{},gr:{},cols:null};return t[k];}
-function tkCols(){var r=tkRec();return r.cols&&r.cols.length?r.cols:DEF_GR;}
+function tkCols(){var r=tkRec();return r.cols&&r.cols.length?r.cols:defGr();}
 function isQur(){return /القرآن/.test(TK.s||"");}
 function isQU(u){return /^سور /.test(u.u)||/القرآن/.test(u.grp||"")||/القرآن/.test(u.u);}
 function tkIk(U,l){return (U.grp?U.grp+"·":"")+U.u+"|"+l;}
 function tkSubs(G){var out=[];G.s.forEach(function(x){var q=x.u.filter(isQU),r=x.u.filter(function(u){return !isQU(u);});
+  var seg=function(u){if(!/^سور /.test(u.u))return u;var tl=/التلاوة/.test(u.u),L2=[];u.l.forEach(function(l){L2=L2.concat(suraSegs(l,tl));});return {u:u.u,grp:u.grp,l:L2};};q=q.map(seg);
   if(q.length&&r.length){out.push({s:x.s,u:r});var gs={};q.forEach(function(u){var k=u.grp&&u.grp!==x.s?u.grp:"القرآن الكريم";(gs[k]=gs[k]||[]).push(u);});Object.keys(gs).forEach(function(k){out.push({s:k,u:gs[k]});});}
   else out.push({s:x.s,u:x.u});});return out;}
 function tkView(){
@@ -2457,14 +2468,16 @@ function tkView(){
   if(TK.v==="m"){if(TK.u>=sb.u.length)TK.u=0;var U=sb.u[TK.u];if(TK.l>=U.l.length)TK.l=0;var L=U.l[TK.l],ik=tkIk(U,L),mm=rec.m[ik]||{},opt=isQur()?QUR_ST:MST;
     h+='<div class="card"><label>'+(isQur()?"المقرر":"الوحدة")+'</label><select id="tkU">'+sb.u.map(function(u,i){return '<option value="'+i+'"'+(i===TK.u?' selected':'')+'>'+esc((u.grp?u.grp+" · ":"")+u.u)+'</option>';}).join("")+'</select>'+
       '<label>'+(isQur()?"السورة":"الدرس")+'</label><select id="tkL">'+U.l.map(function(l,i){var done=rec.m[tkIk(U,l)]&&Object.keys(rec.m[tkIk(U,l)]).length;return '<option value="'+i+'"'+(i===TK.l?' selected':'')+'>'+(done?"✓ ":"")+esc(l)+'</option>';}).join("")+'</select>'+
+      (isQur()?'<button class="btn ghost" style="margin-top:8px" data-tka="seg">✂️ تعديل تقسيم السورة حسب الكتاب</button>':'')+
       '<div class="dact" style="display:flex;gap:6px;margin-top:8px"><button class="btn ghost" data-tka="all0">الكل '+opt[0]+'</button><button class="btn ghost" data-tka="clr">مسح</button></div>'+
       cls.st.map(function(n,i){var v=mm[n];return '<div style="display:flex;align-items:center;gap:6px;border-top:1px solid var(--line);padding:7px 0"><b style="flex:1;font-size:13.5px">'+esc(n)+'</b>'+
         opt.map(function(o,j){return '<button class="chip'+(v===j?(j===0?' pos':j===opt.length-1?' neg':' on'):'')+'" style="padding:4px 9px;font-size:12px'+(v===j?';font-weight:700':'')+'" data-tkm="'+i+'.'+j+'">'+o+'</button>';}).join("")+'</div>';}).join("")+'</div>';}
   else if(TK.v==="g"){var cols=tkCols(),tot=cols.reduce(function(a,c){return a+c.m;},0);
-    h+='<div class="card"><div class="sub">التوزيع الحالي (المجموع '+AR(tot)+'): '+cols.map(function(c){return esc(c.n)+" "+AR(c.m);}).join(" · ")+'</div><button class="btn ghost" style="margin:8px 0" data-tka="cols">تعديل توزيع الدرجات</button>'+
+    var stG=tkStats(sb,cls,rec);h+='<div class="card"><div class="sub">التوزيع (المجموع '+AR(tot)+'): الاختبارات '+AR(cols.filter(function(c){return /اختبار الفترة/.test(c.n);}).reduce(function(a,c){return a+c.m;},0))+' · المهام الأدائية '+AR(cols.filter(function(c){return !/اختبار/.test(c.n);}).reduce(function(a,c){return a+c.m;},0))+' · النهائي '+AR(cols.filter(function(c){return c.n==="الاختبار النهائي";}).reduce(function(a,c){return a+c.m;},0))+'</div>'+
+      '<details style="margin-top:6px"><summary class="sub" style="cursor:pointer">📌 المطلوب من الطالب في كل بند</summary>'+cols.map(function(c){return '<div style="font-size:12.5px;margin:4px 0"><b>'+esc(c.n)+' ('+AR(c.m)+')</b>'+(c.d?': '+esc(c.d):'')+'</div>';}).join("")+'</details><button class="btn ghost" style="margin:8px 0" data-tka="cols">تعديل توزيع الدرجات</button>'+
       '<div style="overflow-x:auto"><table style="border-collapse:collapse;font-size:12.5px;min-width:100%"><tr><th style="text-align:right;padding:4px">الطالب</th>'+cols.map(function(c){return '<th style="padding:4px">'+esc(c.n)+'<br><small>/'+AR(c.m)+'</small></th>';}).join("")+'<th>المجموع</th></tr>'+
-      cls.st.map(function(n,i){var g=rec.gr[n]||{},s=0;cols.forEach(function(c){var v=num(g[c.n]);if(!isNaN(v))s+=v;});
-        return '<tr><td style="padding:4px;white-space:nowrap">'+esc(n)+'</td>'+cols.map(function(c){return '<td><input data-tkg="'+i+'|'+esc(c.n)+'" value="'+(g[c.n]!=null?esc(g[c.n]):"")+'" inputmode="decimal" style="width:52px!important;padding:5px!important;text-align:center"></td>';}).join("")+'<td style="text-align:center;font-weight:700" id="tkT'+i+'">'+AR(Math.round(s*10)/10)+'</td></tr>';}).join("")+'</table></div></div>';}
+      cls.st.map(function(n,i){var g=rec.gr[n]||{},s=stG.rows[i].g,pp=stG.rows[i].p;
+        return '<tr><td style="padding:4px;white-space:nowrap">'+esc(n)+'</td>'+cols.map(function(c){return '<td><input data-tkg="'+i+'|'+esc(c.n)+'" value="'+(g[c.n]!=null?esc(g[c.n]):"")+'"'+(c.auto&&pp!=null?' placeholder="'+AR(Math.round(pp/100*c.m*2)/2)+'"':'')+' inputmode="decimal" style="width:52px!important;padding:5px!important;text-align:center"></td>';}).join("")+'<td style="text-align:center;font-weight:700" id="tkT'+i+'">'+AR(Math.round(s*10)/10)+'</td></tr>';}).join("")+'</table></div></div>';}
   else{var st=tkStats(sb,cls,rec);
     h+='<div class="card"><b>ملخص '+esc(cls.n)+' — '+esc(TK.s)+'</b><div class="sub" style="margin-top:6px">دروس متابَعة: '+AR(st.done)+' من '+AR(st.all)+' · متوسط الإتقان '+AR(st.avg)+'٪ · متوسط الدرجات '+AR(st.gavg)+' من '+AR(st.gmax)+'</div>'+
       st.rows.map(function(r){return '<div style="display:flex;gap:8px;border-top:1px solid var(--line);padding:6px 0;font-size:13px"><b style="flex:1">'+esc(r.n)+'</b><span>إتقان '+(r.p==null?"—":AR(r.p)+"٪")+'</span><span>الدرجة '+AR(r.g)+'</span></div>';}).join("")+
@@ -2473,7 +2486,7 @@ function tkView(){
 function tkStats(sb,cls,rec){var cols=tkCols(),gmax=cols.reduce(function(a,c){return a+c.m;},0),items=[];sb.u.forEach(function(u){u.l.forEach(function(l){items.push(tkIk(u,l));});});
   var done=items.filter(function(k){return rec.m[k]&&Object.keys(rec.m[k]).length;}),nOpt=isQur()?QUR_ST.length:MST.length;
   var rows=cls.st.map(function(n){var sc=[],w=[];done.forEach(function(k){var v=rec.m[k][n];if(v!=null){sc.push(1-v/(nOpt-1));if(v>=nOpt-1)w.push(k.split("|")[1]);}});
-    var g=rec.gr[n]||{},s=0;cols.forEach(function(c){var v=num(g[c.n]);if(!isNaN(v))s+=v;});return {n:n,p:sc.length?Math.round(sc.reduce(function(a,b){return a+b;},0)/sc.length*100):null,g:Math.round(s*10)/10,w:w};});
+    var p0=sc.length?sc.reduce(function(a,b){return a+b;},0)/sc.length:null,g=rec.gr[n]||{},s=0;cols.forEach(function(c){var v=num(g[c.n]);if(isNaN(v)&&c.auto&&p0!=null)v=Math.round(p0*c.m*2)/2;if(!isNaN(v))s+=v;});return {n:n,p:sc.length?Math.round(sc.reduce(function(a,b){return a+b;},0)/sc.length*100):null,g:Math.round(s*10)/10,w:w};});
   var ps=rows.filter(function(r){return r.p!=null;});
   return {all:items.length,done:done.length,rows:rows,gmax:gmax,avg:ps.length?Math.round(ps.reduce(function(a,r){return a+r.p;},0)/ps.length):0,gavg:rows.length?Math.round(rows.reduce(function(a,r){return a+r.g;},0)/rows.length*10)/10:0,
     weak:rows.filter(function(r){return r.p!=null&&r.p<50;}),doneKeys:done};}
@@ -2481,7 +2494,7 @@ function tkCur(){var G={s:tkSubs(WSI.g.filter(function(x){return x.g===TK.g;})[0
 function tkPrint(){var o=tkCur(),st=tkStats(o.sb,o.cls,o.rec),cols=tkCols(),P={s:TK.s,g:TK.g},keys=st.doneKeys.slice(-12),qur=isQur(),short=qur?["م","ج ج","ج","ي"]:["✓","◐","✗"];
   wsShow(function(){return wsHead("سجل متابعة الطلاب",o.cls.n,P).replace(/<div class="nm">[\s\S]*?<\/div>/,'<div class="nm"><span>المعلم: '+esc(S.meta.name||"")+'</span><span>عدد الطلاب: '+AR(o.cls.st.length)+'</span><span>متوسط الإتقان: '+AR(st.avg)+'٪</span></div>')+
     '<h2>الدرجات</h2><table class="mt" style="width:100%;font-size:12.5px"><tr><td><b>م</b></td><td><b>الطالب</b></td>'+cols.map(function(c){return '<td style="text-align:center"><b>'+esc(c.n)+'</b><br>'+AR(c.m)+'</td>';}).join("")+'<td style="text-align:center"><b>المجموع</b><br>'+AR(st.gmax)+'</td><td style="text-align:center"><b>الإتقان</b></td></tr>'+
-     o.cls.st.map(function(n,i){var g=o.rec.gr[n]||{},r=st.rows[i];return '<tr><td>'+AR(i+1)+'</td><td>'+esc(n)+'</td>'+cols.map(function(c){return '<td style="text-align:center">'+(g[c.n]!=null&&g[c.n]!==""?AR(g[c.n]):"")+'</td>';}).join("")+'<td style="text-align:center"><b>'+AR(r.g)+'</b></td><td style="text-align:center">'+(r.p==null?"":AR(r.p)+"٪")+'</td></tr>';}).join("")+'</table>'+
+     o.cls.st.map(function(n,i){var g=o.rec.gr[n]||{},r=st.rows[i];return '<tr><td>'+AR(i+1)+'</td><td>'+esc(n)+'</td>'+cols.map(function(c){return '<td style="text-align:center">'+(g[c.n]!=null&&g[c.n]!==""?AR(g[c.n]):(c.auto&&r.p!=null?AR(Math.round(r.p/100*c.m*2)/2):""))+'</td>';}).join("")+'<td style="text-align:center"><b>'+AR(r.g)+'</b></td><td style="text-align:center">'+(r.p==null?"":AR(r.p)+"٪")+'</td></tr>';}).join("")+'</table><div style="font-size:11.5px;margin-top:6px;line-height:1.7"><b>المهام الأدائية — المطلوب من الطالب:</b> '+cols.filter(function(c){return !/اختبار/.test(c.n);}).map(function(c){return esc(c.n)+' ('+AR(c.m)+'): '+esc(c.d||"");}).join(" ؛ ")+'</div>'+
     (keys.length?'<h2>متابعة '+(qur?"الحفظ":"الدروس")+' (آخر '+AR(keys.length)+')</h2><div style="font-size:12px;margin-bottom:4px">'+(qur?"م: ممتاز · ج ج: جيد جدًا · ج: جيد · ي: يحتاج متابعة":"✓ أتقن · ◐ جزئيًا · ✗ لم يتقن")+'</div><table class="mt" style="width:100%;font-size:11.5px"><tr><td><b>الطالب</b></td>'+keys.map(function(k){return '<td style="text-align:center;writing-mode:vertical-rl;transform:rotate(180deg);height:110px;padding:2px">'+esc(k.split("|")[1])+'</td>';}).join("")+'</tr>'+
       o.cls.st.map(function(n){return '<tr><td style="white-space:nowrap">'+esc(n)+'</td>'+keys.map(function(k){var v=o.rec.m[k][n];return '<td style="text-align:center">'+(v==null?"":short[v])+'</td>';}).join("")+'</tr>';}).join("")+'</table>':'')+
     '<div class="ft" style="display:flex;justify-content:space-around"><span>المعلم: '+esc(S.meta.name||"")+'</span><span>مدير المدرسة: '+esc(S.meta.prin||"")+'</span></div>';},o.cls.n,tkEv);}
@@ -2492,9 +2505,18 @@ function tkEv(){var o=tkCur(),st=tkStats(o.sb,o.cls,o.rec);
 function tkNotify(){var o=tkCur(),st=tkStats(o.sb,o.cls,o.rec);
   st.weak.slice(0,30).reduce(function(pr,r){return pr.then(function(){return docImg(lvlDoc(r.n,o.cls.n,true,r.w.slice(0,6),r.p,hDate())).then(function(x){if(x)addEvidence(itKey(2,1),x,null);});});},Promise.resolve())
    .then(function(){addEvidence(itKey(2,1),null,"أرسلت إشعارات مستوى لأولياء أمور "+st.weak.length+" طالب في "+TK.s+" بناءً على متابعة الدروس");toast("✓ تجهزت "+AR(st.weak.length)+" إشعارات وانحفظت في ملفك",null,5000);});}
-function tkColsEdit(){var o=document.createElement("div");o.className="shv";o.innerHTML='<div class="sheet" style="padding:16px"><h3 style="margin:0 0 6px">توزيع الدرجات</h3><div class="sub">اكتب كل بند في سطر بالشكل: اسم البند - الدرجة. عدّله حسب دليل التقويم المعتمد في مدرستك.</div><textarea id="tkCl" rows="7">'+tkCols().map(function(c){return c.n+" - "+c.m;}).join("\n")+'</textarea><button class="btn" id="tkCs" style="margin-top:10px">حفظ</button><button class="btn ghost" id="tkCx" style="margin-top:6px">إلغاء</button></div>';
-  document.body.appendChild(o);o.querySelector("#tkCx").onclick=function(){o.remove();};
-  o.querySelector("#tkCs").onclick=function(){var cols=o.querySelector("#tkCl").value.split(/\n+/).map(function(l){var m=l.split(/\s+-\s+|\s*[:：]\s*/);var v=num(m[1]);return m[0].trim()&&!isNaN(v)?{n:m[0].trim(),m:v}:null;}).filter(Boolean);
+function tkSegEdit(){var o=tkCur(),U=o.sb.u[TK.u],cur=U.l[TK.l],m=String(cur).match(/^سورة (.+?)(?::| كاملة)/),t=m?m[1]:cur,n=SURA[t];
+  var segs=U.l.filter(function(l){return l.indexOf("سورة "+t+":")===0||l.indexOf("سورة "+t+" كاملة")===0;}).map(function(l){var z=l.match(/الآيات ([٠-٩\d]+)–([٠-٩\d]+)/);return z?num(z[1])+"-"+num(z[2]):"1-"+n;});
+  var d=document.createElement("div");d.className="shv";d.innerHTML='<div class="sheet"><h2>✂️ تقسيم سورة '+esc(t)+'</h2><div class="sub">عدد آياتها '+AR(n||"؟")+'. اكتب كل مقطع في سطر كما في كتاب الطالب، مثل: 1-11</div><textarea id="sgT" rows="6">'+segs.join("\n")+'</textarea><div class="sub" id="sgE" style="color:#b54708"></div><button class="btn" id="sgS">حفظ التقسيم</button><button class="btn ghost" id="sgD">رجوع للتقسيم التلقائي</button><button class="btn ghost" data-ui="close">إلغاء</button></div>';
+  d.addEventListener("click",function(ev){if(ev.target===d||ev.target.closest("[data-ui=close]"))d.remove();});document.body.appendChild(d);
+  d.querySelector("#sgD").onclick=function(){if(TL().segs)delete TL().segs[t];save();d.remove();renderTools();};
+  d.querySelector("#sgS").onclick=function(){var rs=d.querySelector("#sgT").value.split(/\n+/).map(function(l){var z=l.replace(/[٠-٩]/g,function(c){return "٠١٢٣٤٥٦٧٨٩".indexOf(c);}).match(/(\d+)\s*[-–—]\s*(\d+)/);return z?[Number(z[1]),Number(z[2])]:null;}).filter(Boolean),ok=rs.length>0,e=1;
+    rs.forEach(function(r){if(r[0]!==e||r[1]<r[0])ok=false;e=r[1]+1;});if(n&&e!==n+1)ok=false;
+    if(!ok){d.querySelector("#sgE").textContent="المقاطع لازم تبدأ من ١ وتتسلسل بدون فراغ وتنتهي عند آخر آية"+(n?" ("+AR(n)+")":"");return;}
+    if(!TL().segs)TL().segs={};TL().segs[t]=rs;save();d.remove();renderTools();toast("✓ حُفظ تقسيم سورة "+t);};}
+function tkColsEdit(){var o=document.createElement("div");o.className="shv";o.innerHTML='<div class="sheet" style="padding:16px"><h3 style="margin:0 0 6px">توزيع الدرجات</h3><div class="sub">اكتب كل بند في سطر بالشكل: اسم البند - الدرجة. عدّله حسب دليل التقويم المعتمد في مدرستك.</div><textarea id="tkCl" rows="7">'+tkCols().map(function(c){return c.n+" - "+c.m;}).join("\n")+'</textarea><button class="btn" id="tkCs" style="margin-top:10px">حفظ</button><button class="btn ghost" id="tkCd" style="margin-top:6px">رجوع للتوزيع المعتمد (٢٠ اختبارات · ٤٠ مهام · ٤٠ نهائي)</button><button class="btn ghost" id="tkCx" style="margin-top:6px">إلغاء</button></div>';
+  document.body.appendChild(o);o.querySelector("#tkCx").onclick=function(){o.remove();};o.querySelector("#tkCd").onclick=function(){tkRec().cols=null;save();o.remove();renderTools();};
+  o.querySelector("#tkCs").onclick=function(){var cols=o.querySelector("#tkCl").value.split(/\n+/).map(function(l){var m=l.split(/\s+-\s+|\s*[:：]\s*/);var v=num(m[1]),nm=m[0].trim(),old=tkCols().concat(defGr()).filter(function(c){return c.n===nm;})[0];return nm&&!isNaN(v)?{n:nm,m:v,d:old&&old.d||"",auto:old&&old.auto||0}:null;}).filter(Boolean);
     if(!cols.length){toast("اكتب بندًا واحدًا على الأقل");return;}tkRec().cols=cols;save();o.remove();renderTools();};}
 
 /* ---------- الشاشة ---------- */
@@ -2543,13 +2565,13 @@ function renderTools(){var s=$("#tab-tl");if(!s)return;var b=$("#tlBody");if(!b)
     if((d=t.closest("[data-tkv]"))){TK.v=d.dataset.tkv;renderTools();return;}
     if((d=t.closest("[data-tkm]"))){var z=d.dataset.tkm.split("."),o2=tkCur(),U=o2.sb.u[TK.u],ik=tkIk(U,U.l[TK.l]),n=o2.cls.st[Number(z[0])],v=Number(z[1]);o2.rec.m[ik]=o2.rec.m[ik]||{};if(o2.rec.m[ik][n]===v)delete o2.rec.m[ik][n];else o2.rec.m[ik][n]=v;save();var y=window.scrollY;renderTools();window.scrollTo(0,y);return;}
     if((d=t.closest("[data-tka]"))){var a2=d.dataset.tka,o3=tkCur();if(a2==="all0"||a2==="clr"){var U2=o3.sb.u[TK.u],ik2=tkIk(U2,U2.l[TK.l]);if(a2==="clr")delete o3.rec.m[ik2];else{o3.rec.m[ik2]={};o3.cls.st.forEach(function(n){o3.rec.m[ik2][n]=0;});}save();renderTools();}
-      else if(a2==="cols")tkColsEdit();else if(a2==="print")tkPrint();else if(a2==="ev")tkEv();else if(a2==="notify")tkNotify();return;}});
+      else if(a2==="cols")tkColsEdit();else if(a2==="seg")tkSegEdit();else if(a2==="print")tkPrint();else if(a2==="ev")tkEv();else if(a2==="notify")tkNotify();return;}});
   document.addEventListener("change",function(ev){if(ev.target.id==="cmC"){CC=ev.target.value;renderTools();}if(ev.target.id==="rsC")rsGrid();if(ev.target.id==="wsG")wsFillSubs();
     if(ev.target.id==="tkC"){TK.c=ev.target.value;renderTools();}if(ev.target.id==="tkG"){TK.g=ev.target.value;TK.s=null;TK.u=0;TK.l=0;renderTools();}if(ev.target.id==="tkS"){TK.s=ev.target.value;TK.u=0;TK.l=0;renderTools();}
     if(ev.target.id==="tkU"){TK.u=Number(ev.target.value);TK.l=0;renderTools();}if(ev.target.id==="tkL"){TK.l=Number(ev.target.value);renderTools();}
     if(ev.target.dataset&&ev.target.dataset.tkg){var zz=ev.target.dataset.tkg.split("|"),oo=tkCur(),nn=oo.cls.st[Number(zz[0])],vv=ev.target.value.trim(),col=tkCols().filter(function(c){return c.n===zz[1];})[0],nv=num(vv);
       if(vv!==""&&(isNaN(nv)||nv<0||(col&&nv>col.m))){toast("الدرجة لازم تكون بين ٠ و"+AR(col?col.m:"")); ev.target.value=(oo.rec.gr[nn]||{})[zz[1]]||"";return;}
-      oo.rec.gr[nn]=oo.rec.gr[nn]||{};if(vv==="")delete oo.rec.gr[nn][zz[1]];else oo.rec.gr[nn][zz[1]]=vv;save();var s2=0;tkCols().forEach(function(c){var q=num(oo.rec.gr[nn][c.n]);if(!isNaN(q))s2+=q;});var td=document.getElementById("tkT"+zz[0]);if(td)td.textContent=AR(Math.round(s2*10)/10);}if(ev.target.id==="wsSch"){wsS().sch=ev.target.value.trim();save();}});
+      oo.rec.gr[nn]=oo.rec.gr[nn]||{};if(vv==="")delete oo.rec.gr[nn][zz[1]];else oo.rec.gr[nn][zz[1]]=vv;save();var s2=tkStats(oo.sb,oo.cls,oo.rec).rows[Number(zz[0])].g;var td=document.getElementById("tkT"+zz[0]);if(td)td.textContent=AR(s2);}if(ev.target.id==="wsSch"){wsS().sch=ev.target.value.trim();save();}});
 })();
 window.TLx={formSheet:formSheet,renderTools:renderTools};
 })();
