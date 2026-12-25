@@ -417,7 +417,7 @@ th{color:var(--muted);font-weight:600;font-size:11px}
 /* ================= إعدادات المنتج والتخزين ================= */
 var PRODUCT="SHAWAHID",VERSION="1",SELLER_WA="966533243387";
 /* رقم إصدار البرنامج للمستخدم (غير رقم الترخيص VERSION) */
-var APP_VER="2.8.2";
+var APP_VER="2.8.3";
 var PUBLIC_KEY={"kty": "EC", "x": "lhhgqnPakrm0Th_UjGXUSFIZUG8Al2ymWhC0-aDv2zI", "y": "aD_FeunDFVqxvxaLmeWBF_83h3hfIDRs9SyOqF9aJ18", "crv": "P-256"};
 var LS_STATE="sh_state_v1",LS_DEV="sh-device",LS_LIC="sh-lic";
 var IS_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
@@ -919,7 +919,9 @@ var toastT=0;
 function toast(msg,btn,ms){
   clearTimeout(toastT);$("#toastT").textContent=msg;var b=$("#toastB");
   if(btn){b.hidden=false;b.textContent=btn.label;b.onclick=btn.fn;}else b.hidden=true;
-  $("#toast").hidden=false;if(ms)toastT=setTimeout(function(){$("#toast").hidden=true;},ms);}
+  if(!ms&&!btn&&!/جارٍ|…$/.test(msg))ms=4000;
+  var tt=$("#toast");tt.hidden=false;if(!tt._tap){tt._tap=1;tt.addEventListener("click",function(e){if(!e.target.closest("#toastB"))tt.hidden=true;});}
+  if(ms)toastT=setTimeout(function(){$("#toast").hidden=true;},ms);}
 function hideToast(){$("#toast").hidden=true;}
 
 /* ---- الطباعة مع المرفقات تحت كل بند ---- */
