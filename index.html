@@ -417,7 +417,7 @@ th{color:var(--muted);font-weight:600;font-size:11px}
 /* ================= إعدادات المنتج والتخزين ================= */
 var PRODUCT="SHAWAHID",VERSION="1",SELLER_WA="966533243387";
 /* رقم إصدار البرنامج للمستخدم (غير رقم الترخيص VERSION) */
-var APP_VER="2.4";
+var APP_VER="2.5";
 var PUBLIC_KEY={"kty": "EC", "x": "lhhgqnPakrm0Th_UjGXUSFIZUG8Al2ymWhC0-aDv2zI", "y": "aD_FeunDFVqxvxaLmeWBF_83h3hfIDRs9SyOqF9aJ18", "crv": "P-256"};
 var LS_STATE="sh_state_v1",LS_DEV="sh-device",LS_LIC="sh-lic";
 var IS_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
@@ -2107,6 +2107,272 @@ function openEl(n,k){FOC=Number(n);Q="";var q=$("#q");if(q)q.value="";goTab("el"
   goTab("dash");
   setTimeout(function(){if(!(S.meta.name||"").trim()&&!lsGet("sh_welcomed")&&!$("#app").hidden){lsSet("sh_welcomed","1");meSheet(true);}},1500);
 })();
+/* ================= v2.5: أدوات المعلم — المحاضر الجاهزة، الإدارة الصفية، تحليل النتائج والخطط ================= */
+(function(){
+if(!S.x.tl)S.x.tl={ppl:[],rules:null,beh:{},evt:[],res:[]};
+var _xm=xMerge;xMerge=function(x){var keep=x&&x.tl;_xm(x);S.x.tl=keep&&typeof keep==="object"?keep:(S.x.tl||{ppl:[],rules:null,beh:{},evt:[],res:[]});
+  ["ppl","evt","res"].forEach(function(k){if(!Array.isArray(S.x.tl[k]))S.x.tl[k]=[];});if(!S.x.tl.beh||typeof S.x.tl.beh!=="object")S.x.tl.beh={};};
+(function(){try{var r=JSON.parse(lsGet(LS_STATE)||"null");if(r&&r.x&&r.x.tl)xMerge(r.x);}catch(e){}})();
+var TL=function(){return S.x.tl;};
+function num(v){v=String(v==null?"":v).replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d);}).replace(/[٫,]/g,".").replace(/[^\d.\-]/g,"");return v===""?NaN:Number(v);}
+var DEF_RULES=["أستأذن قبل الكلام برفع يدي","أحترم زملائي ومعلمي","أحافظ على نظافة فصلي وأدواتي","أنصت جيدًا أثناء الشرح","أنجز مهامي في وقتها","أتعاون مع مجموعتي"];
+var rules=function(){return TL().rules&&TL().rules.length?TL().rules:DEF_RULES;};
+var KK=function(n){var e=EL[Math.floor(n)],i=Math.round((n-Math.floor(n))*10);return e?KEY(e,i):null;};
+function itKey(el,i){var e=EL[el];return e?KEY(e,i):null;}
+function addEvidence(k,rec,wasf){if(!k||!S.it[k])return;var o=S.it[k];o.fl=Array.isArray(o.fl)?o.fl.slice():[];if(rec)o.fl.push({id:rec.id,n:rec.n});
+  var d=String(o.d||"").trim();if(wasf&&d.indexOf(wasf)<0)o.d=d?(d+" · "+wasf):wasf;save();reRender();renderAllFiles();}
+function itName(k){var p=String(k).split("."),e=EL.filter(function(z){return String(z.n)===p[0];})[0];return e?e.b[Number(p[1])]:"";}
+function pick(a,n,seed){a=a.slice();var s=seed||Date.now(),out=[];while(a.length&&out.length<n){s=(s*9301+49297)%233280;out.push(a.splice(Math.floor(s/233280*a.length),1)[0]);}return out;}
+function hDate(){return today();}
+function ppl(){return TL().ppl||[];}
+function parsePpl(t){return String(t||"").split(/\n+/).map(function(l){var p=l.split(/\s*[-–—|،,:]\s*/);return {n:(p[0]||"").trim(),s:(p.slice(1).join(" ")||"").trim()};}).filter(function(x){return x.n;});}
+function pplText(a){return (a||[]).map(function(x){return x.n+(x.s?" - "+x.s:"");}).join("\n");}
+
+/* ---------- رسم مستند A4 (صورة) ---------- */
+function docImg(o){var W=1240,H=1754,c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d"),R=W-80,L0=80;
+  var F=function(w,sz){return w+" "+sz+"px "+RFONT;};
+  return Promise.all([document.fonts?document.fonts.load(F(700,30)):0,document.fonts?document.fonts.load(F(400,24)):0]).then(function(){
+    x.direction="rtl";x.textAlign="right";x.fillStyle="#fff";x.fillRect(0,0,W,H);
+    x.fillStyle=o.color||"#0d6b52";x.fillRect(0,0,W,150);x.fillStyle="#c9962b";x.fillRect(0,150,W,8);
+    x.fillStyle="#fff";x.font=F(700,44);x.fillText(o.title,R,72);x.font=F(400,25);
+    x.fillText([S.meta.name,S.meta.subj||S.meta.spec,S.meta.year].filter(Boolean).join(" · ")||"ملف الأداء الوظيفي",R,118);
+    var y=205,room=function(h){return y+h<H-(o.sign?250:120);};
+    if(o.rows&&o.rows.length){var bw2=(W-180)/2;o.rows.forEach(function(r,k){var bx=k%2?L0:L0+bw2+20,ry=y+Math.floor(k/2)*58;x.fillStyle="#eef4f1";x.fillRect(bx,ry,bw2,48);
+      x.fillStyle="#5b6b66";x.font=F(400,21);x.textAlign="right";x.fillText(r[0],bx+bw2-14,ry+32);x.fillStyle="#13201c";x.font=F(700,23);x.textAlign="left";
+      var v=String(r[1]==null||r[1]===""?"—":r[1]);while(x.measureText(v).width>bw2-200&&v.length>4)v=v.slice(0,-2);x.fillText(v,bx+14,ry+33);x.textAlign="right";});
+      y+=Math.ceil(o.rows.length/2)*58+22;}
+    (o.secs||[]).forEach(function(s){if(!room(90))return;x.fillStyle=o.color||"#0d6b52";x.font=F(700,28);x.fillText(s.t,R,y+6);y+=18;x.fillStyle="#c9962b";x.fillRect(R-80,y,80,5);y+=36;
+      if(s.bars){var mx=Math.max.apply(null,s.bars.map(function(b){return b[1];}).concat([1]));s.bars.forEach(function(b){if(!room(44))return;x.fillStyle="#13201c";x.font=F(400,22);x.fillText(b[0],R,y+4);
+          var bw=(W-480)*b[1]/mx;x.fillStyle=b[2]||"#0d6b52";x.fillRect(R-300-bw,y-18,bw,26);x.fillStyle="#13201c";x.textAlign="left";x.font=F(700,22);x.fillText(b[3]||AR(b[1]),R-300-bw-60,y+4);x.textAlign="right";y+=42;});y+=10;return;}
+      if(s.tbl){var cols=s.tbl[0].length,cw=(W-160)/cols;s.tbl.forEach(function(row,ri){if(!room(44))return;row.forEach(function(v,ci){var bx=R-(ci+1)*cw;x.fillStyle=ri===0?"#0d6b52":(ri%2?"#fff":"#f4f7f6");x.fillRect(bx,y-30,cw,42);
+            x.strokeStyle="#d3ddd9";x.strokeRect(bx,y-30,cw,42);x.fillStyle=ri===0?"#fff":"#13201c";x.font=F(ri===0?700:400,20);x.textAlign="center";var t=String(v==null?"":v);while(x.measureText(t).width>cw-14&&t.length>3)t=t.slice(0,-2);x.fillText(t,bx+cw/2,y-2);x.textAlign="right";});y+=42;});y+=18;return;}
+      x.fillStyle="#13201c";x.font=F(400,23);(s.items||[]).forEach(function(it,k){wrapT(x,(s.plain?"":AR(k+1)+". ")+it,W-170).forEach(function(ln){if(!room(34))return;x.fillText(ln,R,y);y+=34;});});y+=12;});
+    if(o.sign){var sg=o.sign.slice(0,8),sy=H-235;x.fillStyle="#d3ddd9";x.fillRect(L0,sy-20,W-160,2);x.fillStyle="#0d6b52";x.font=F(700,22);x.fillText(o.signT||"التوقيعات",R,sy+10);
+      var cw2=(W-160)/Math.min(4,Math.max(1,sg.length));sg.forEach(function(p,k){var col=k%4,row=Math.floor(k/4),bx=R-col*cw2,by=sy+48+row*80;x.fillStyle="#13201c";x.font=F(600,20);
+        var t=p[0];while(x.measureText(t).width>cw2-20&&t.length>3)t=t.slice(0,-2);x.fillText(t,bx-8,by);x.fillStyle="#8a9792";x.font=F(400,17);x.fillText((p[1]?p[1]+" · ":"")+"التوقيع: ..........",bx-8,by+28);});}
+    x.fillStyle="#8a9792";x.font=F(400,17);x.textAlign="center";x.fillText("التاريخ: "+(o.date||hDate())+"   ·   أُعدّ بواسطة ملف الأداء",W/2,H-30);
+    return new Promise(function(res){c.toBlob(function(b){res(b);},"image/png");});})
+  .then(function(b){return b?saveFile(new File([b],o.file+".png",{type:"image/png"})):null;});}
+
+/* ---------- بنوك المحتوى ---------- */
+var TOP={
+ "استراتيجيات التدريس النشطة":{m:["ناقش الأعضاء أثر التعلم النشط على مشاركة الطلاب ودافعيتهم","استعرض الأعضاء تجاربهم في تطبيق استراتيجيات التعلم التعاوني","اتفق الأعضاء على أن تنويع الاستراتيجيات يراعي الفروق الفردية","طُرحت أمثلة عملية لتطبيق الرؤوس المرقمة وفكر-زاوج-شارك"],r:["تطبيق استراتيجية نشطة واحدة على الأقل في كل حصة","تبادل الزيارات لملاحظة تطبيق الاستراتيجيات","توثيق التطبيقات ومشاركة النتائج في الاجتماع القادم"]},
+ "الفهم القرائي":{m:["ناقش الأعضاء مستويات الفهم القرائي: الحرفي والاستنتاجي والنقدي","استعرض الأعضاء نتائج الطلاب في اختبارات الفهم القرائي","تبادل الأعضاء أنشطة لتنمية مهارات القراءة الناقدة","اتفق الأعضاء على أهمية القراءة اليومية الموجهة"],r:["تخصيص وقت للقراءة الموجهة في كل حصة","إعداد بنك أسئلة متدرجة في مستويات الفهم","متابعة تقدم الطلاب بقياس دوري"]},
+ "مهارات التفكير":{m:["ناقش الأعضاء دمج مهارات التفكير العليا في الأسئلة الصفية","استعرض الأعضاء أمثلة لأسئلة التحليل والتركيب والتقويم","اتفق الأعضاء على استخدام خرائط التفكير","طُرحت تجارب لتنمية التفكير الناقد والإبداعي"],r:["تضمين سؤال تفكير عليا في كل حصة","استخدام خرائط التفكير في تلخيص الدروس","مشاركة نماذج الأسئلة بين الأعضاء"]},
+ "التقويم التكويني":{m:["ناقش الأعضاء أدوات التقويم التكويني أثناء الحصة","استعرض الأعضاء استخدام بطاقات الخروج والأسئلة السريعة","اتفق الأعضاء على أهمية التغذية الراجعة الفورية","طُرحت طرق لتوظيف نتائج التقويم في تعديل التدريس"],r:["استخدام بطاقة خروج في نهاية الحصة","تقديم تغذية راجعة مكتوبة على أعمال الطلاب","تحليل نتائج التقويم أسبوعيًا"]},
+ "الإدارة الصفية":{m:["ناقش الأعضاء بناء القوانين الصفية بمشاركة الطلاب","استعرض الأعضاء أساليب التعزيز الإيجابي وأثرها","اتفق الأعضاء على توحيد إجراءات الانضباط","طُرحت حلول للتعامل مع السلوكيات غير المرغوبة"],r:["عرض القوانين الصفية بشكل دائم في الفصل","تفعيل لوحة التعزيز ونقاط السلوك","التواصل مع ولي الأمر عند تكرار السلوك"]},
+ "تحليل النتائج والخطط العلاجية":{m:["استعرض الأعضاء نتائج الاختبارات التشخيصية","حدد الأعضاء المهارات الأكثر ضعفًا لدى الطلاب","ناقش الأعضاء إجراءات الخطط العلاجية والإثرائية","اتفق الأعضاء على آلية متابعة تقدم الطلاب"],r:["إعداد خطة علاجية للمهارات المتدنية","تقديم أنشطة إثرائية للمتميزين","إعادة القياس بعد تنفيذ الخطة"]},
+ "توظيف التقنية في التعليم":{m:["ناقش الأعضاء توظيف منصة مدرستي وقنوات عين","استعرض الأعضاء تطبيقات تعليمية تفاعلية مناسبة","اتفق الأعضاء على ضوابط الاستخدام الآمن للتقنية","طُرحت أمثلة لتوظيف الذكاء الاصطناعي في إعداد الأنشطة"],r:["تفعيل الأنشطة والواجبات عبر منصة مدرستي","مشاركة الموارد الرقمية بين الأعضاء","تدريب الطلاب على الاستخدام الآمن"]},
+ "الشراكة مع أولياء الأمور":{m:["ناقش الأعضاء طرق التواصل الفعال مع أولياء الأمور","استعرض الأعضاء أثر إشراك الأسرة في تحسين المستوى","اتفق الأعضاء على إرسال تقارير دورية بالمستوى","طُرحت أفكار لإشراك أولياء الأمور في الأنشطة"],r:["إرسال تقرير مستوى شهري لولي الأمر","تفعيل سجل المتابعة","دعوة أولياء الأمور للأنشطة المدرسية"]}};
+var TOPN=Object.keys(TOP);
+var VISIT_AX=[["التخطيط","وضوح الأهداف وارتباطها بالدرس","تهيئة مناسبة ومثيرة للدافعية"],["التنفيذ","تنويع الاستراتيجيات بما يناسب الطلاب","توظيف الوسائل والتقنية","إشراك جميع الطلاب"],["الإدارة الصفية","ضبط الفصل وتنظيم الوقت","التعزيز وإدارة السلوك"],["التقويم","تنوع أساليب التقويم","تقديم التغذية الراجعة"]];
+var VIS_POS=["تهيئة مشوقة ربطت الدرس بخبرات الطلاب","تنويع واضح في استراتيجيات التدريس","مشاركة فاعلة من أغلب الطلاب","إدارة متميزة للوقت وانتقال سلس بين الأنشطة","توظيف مناسب للوسائل والتقنية","تقويم مستمر أثناء الحصة","تعزيز إيجابي ومتنوع للطلاب","لغة واضحة ونبرة صوت متنوعة"];
+var VIS_REC=["زيادة أسئلة مهارات التفكير العليا","إتاحة وقت أطول لعرض أعمال المجموعات","توظيف بطاقة خروج لقياس الأثر","مراعاة الفروق الفردية بأنشطة متدرجة","تعزيز دور الطلاب في التلخيص والختام"];
+var REM_ACT=["إعادة شرح المهارة بأسلوب مختلف وأمثلة محسوسة","تعلم بالأقران مع طالب متمكن","أوراق عمل علاجية متدرجة الصعوبة","تدريب فردي قصير في بداية الحصة","ألعاب تعليمية تركز على المهارة","إشراك ولي الأمر بمتابعة منزلية","إعادة القياس بعد أسبوعين وتوثيق التقدم"];
+var ENR_ACT=["مهام بحثية قصيرة مرتبطة بالدرس","أسئلة تحدٍّ ومسائل تفكير عليا","تكليف الطالب بدور القائد في مجموعته","إنتاج محتوى (عرض، ملخص، وسيلة) ومشاركته","مسابقات معرفية ومشاركات خارج الصف","قراءات إثرائية ومشروعات فردية"];
+var POS_B=["مشاركة متميزة","مساعدة زميل","انضباط والتزام","واجب متقن","نظافة وترتيب","إبداع وفكرة"],NEG_B=["كلام بدون إذن","عدم إحضار الأدوات","تأخر","عدم إنجاز المهمة","إزعاج"];
+
+/* ---------- 1) المحاضر والنماذج ---------- */
+var FORMS={
+ zvdo:{ic:"🤝",t:"تنفيذ زيارة تبادلية",k:"1.2",d:"أنت المزور: يحضر زملاؤك حصتك"},
+ zvat:{ic:"👀",t:"حضور زيارة تبادلية",k:"1.4",d:"أنت الزائر: تحضر حصة زميل"},
+ plc:{ic:"👥",t:"اجتماع مجتمع تعلم مهني",k:"1.5",d:"محضر كامل بالمرئيات والتوصيات"},
+ trn:{ic:"🎓",t:"تنفيذ برنامج تدريبي / حلقة تنشيطية",k:"1.0",d:"لزملائك في المدرسة"},
+ apl:{ic:"🧪",t:"درس تطبيقي",k:"1.6",d:"تقدمه لزملائك مع استمارة"},
+ par:{ic:"👪",t:"اجتماع أولياء الأمور",k:"2.2",d:"محضر لقاء بأولياء الأمور"},
+ call:{ic:"📨",t:"استدعاء ولي أمر",k:"2.3",d:"نموذج استدعاء جاهز"}};
+function formSheet(id){var f=FORMS[id],o=document.createElement("div");o.className="shv";var P=pplText(ppl());
+  var fld=function(n,l,v,ph){return '<label>'+l+'</label><input data-f="'+n+'" value="'+esc(v||"")+'" placeholder="'+esc(ph||"")+'">';};
+  var ta=function(n,l,v,ph){return '<label>'+l+'</label><textarea data-f="'+n+'" rows="4" placeholder="'+esc(ph||"")+'">'+esc(v||"")+'</textarea>';};
+  var top='<label>محور النقاش</label><select data-f="top">'+TOPN.map(function(t){return '<option>'+t+'</option>';}).join("")+'</select>';
+  var who=ta("ppl",id==="zvat"?"المعلم المزار وتخصصه":"أسماء المعلمين الحاضرين وتخصصاتهم (كل معلم في سطر)",id==="zvat"?"":P,"مثال:\nأ. خالد السالم - رياضيات\nأ. فهد العتيبي - لغة عربية");
+  var body={zvdo:who+fld("cls","الفصل","","الصف الثاني أ")+fld("les","عنوان الدرس","")+fld("str","الاستراتيجية المطبقة","","مثال: الرؤوس المرقمة"),
+    zvat:who+fld("cls","الفصل","")+fld("les","عنوان الدرس","")+fld("str","الاستراتيجية المطبقة",""),
+    plc:who+top+fld("plc","اسم المجتمع (اختياري)","","مثال: مجتمع معلمي الصفوف الأولية"),
+    trn:fld("tt","عنوان البرنامج","","مثال: توظيف التعلم النشط")+fld("hr","المدة (ساعات)","2")+who,
+    apl:fld("les","عنوان الدرس","")+fld("str","الاستراتيجية","")+fld("cls","الفصل","")+who,
+    par:fld("n","عدد أولياء الأمور الحاضرين","")+top+ta("pts","نقاط إضافية (اختياري)","",""),
+    call:fld("stu","اسم الطالب","")+fld("cls","الصف","")+'<label>سبب الاستدعاء</label><select data-f="why"><option>متابعة المستوى الدراسي</option><option>تكرار الغياب أو التأخر</option><option>ملاحظات سلوكية</option><option>عدم إنجاز الواجبات</option><option>التهنئة بالتميز والتشاور في الإثراء</option></select>'+fld("when","موعد الحضور المقترح","","مثال: الأحد ٩ صباحًا")}[id];
+  o.innerHTML='<div class="sheet"><h2>'+f.ic+" "+f.t+'</h2><div class="sub">يتحفظ تلقائيًا كشاهد في: «'+esc(itName(KK(Number(f.k))))+'»</div>'+body+fld("dt","التاريخ",hDate())+
+    '<button class="btn" data-tlgo="'+id+'">✨ اصنع النموذج وأضفه لملفي</button><button class="btn ghost" data-ui="close">إلغاء</button><div class="sub" id="tlSt"></div></div>';
+  o.addEventListener("click",function(ev){if(ev.target===o||ev.target.closest("[data-ui=close]")){o.remove();return;}var g=ev.target.closest("[data-tlgo]");if(g)makeForm(id,o);});
+  document.body.appendChild(o);}
+function makeForm(id,o){var v={};o.querySelectorAll("[data-f]").forEach(function(e){v[e.dataset.f]=e.value.trim();});var f=FORMS[id],P=parsePpl(v.ppl),me=S.meta.name||"المعلم";
+  if(["zvdo","plc","trn","apl"].indexOf(id)>=0&&!P.length){toast("اكتب اسم معلم واحد على الأقل");return;}
+  if(id==="zvat"&&!P.length){toast("اكتب اسم المعلم المزار");return;}
+  if(id==="call"&&!v.stu){toast("اكتب اسم الطالب");return;}
+  if(id!=="zvat"&&P.length){var seen={};TL().ppl=P.concat(ppl()).filter(function(x){if(seen[x.n])return false;seen[x.n]=1;return true;}).slice(0,40);}
+  var seed=Date.now(),doc,w;
+  if(id==="zvdo"||id==="zvat"){var host=id==="zvdo"?{n:me,s:S.meta.spec||S.meta.subj}:P[0],vis=id==="zvdo"?P:[{n:me,s:S.meta.spec||S.meta.subj}];
+    doc={title:"نموذج زيارة تبادلية",file:"زيارة تبادلية — "+(v.les||host.n),date:v.dt,rows:[["المعلم المزور",host.n],["التخصص",host.s],["الزائر",vis.map(function(x){return x.n;}).join("، ")],["الفصل",v.cls],["الدرس",v.les],["الاستراتيجية",v.str]],
+      secs:[{t:"محاور الزيارة",tbl:[["المحور","المؤشر","متحقق","جزئيًا"]].concat([].concat.apply([],VISIT_AX.map(function(a){return a.slice(1).map(function(m){return [a[0],m,"✓",""];});})))},
+        {t:"جوانب التميز",items:pick(VIS_POS,4,seed)},{t:"المقترحات والتوصيات",items:pick(VIS_REC,3,seed+7)}],
+      sign:[[host.n,"المعلم المزور"]].concat(vis.map(function(x){return [x.n,"الزائر"];})).concat([[S.meta.prin||"مدير المدرسة","مدير المدرسة"]])};
+    w=id==="zvdo"?"نفّذت زيارة تبادلية في درس «"+(v.les||"")+"» بحضور "+vis.length+" من الزملاء":"حضرت زيارة تبادلية لدى أ. "+host.n+" في درس «"+(v.les||"")+"»";}
+  else if(id==="plc"){var T=TOP[v.top]||TOP[TOPN[0]];
+    doc={title:"محضر اجتماع مجتمع تعلم مهني",file:"مجتمع تعلم مهني — "+v.top,date:v.dt,rows:[["المجتمع",v.plc||"مجتمع التعلم المهني بالمدرسة"],["المحور",v.top],["منسق الاجتماع",me],["عدد الحضور",AR(P.length+1)]],
+      secs:[{t:"الحضور",tbl:[["م","الاسم","التخصص"]].concat([[AR(1),me,S.meta.spec||S.meta.subj||""]].concat(P.map(function(x,i){return [AR(i+2),x.n,x.s];})))},
+        {t:"جدول الأعمال",items:["الافتتاح والترحيب بالأعضاء","مناقشة محور: "+v.top,"تبادل الخبرات والتجارب الصفية","الخروج بالتوصيات وتوزيع المهام"]},
+        {t:"المرئيات",items:T.m},{t:"التوصيات",items:T.r}],
+      sign:[[me,"منسق الاجتماع"]].concat(P.map(function(x){return [x.n,x.s];}))};
+    w="شاركت في مجتمع التعلم المهني حول «"+v.top+"» بحضور "+(P.length+1)+" معلمين";}
+  else if(id==="trn"||id==="apl"){var isT=id==="trn";
+    doc={title:isT?"تقرير تنفيذ برنامج تدريبي":"تقرير تنفيذ درس تطبيقي",file:(isT?"برنامج تدريبي — "+v.tt:"درس تطبيقي — "+v.les),date:v.dt,
+      rows:isT?[["البرنامج",v.tt],["المدرب",me],["المدة",AR(v.hr||2)+" ساعة"],["المستفيدون",AR(P.length)]]:[["الدرس",v.les],["المنفذ",me],["الاستراتيجية",v.str],["الفصل",v.cls]],
+      secs:[{t:"الأهداف",items:isT?["تعريف المتدربين بمفهوم «"+v.tt+"» وأهميته","تطبيق عملي لأدوات وأساليب البرنامج","نقل الأثر إلى الممارسات الصفية"]:["عرض نموذج عملي لتطبيق «"+(v.str||"الاستراتيجية")+"»","تبادل الخبرات وتحسين الممارسات","تحفيز الزملاء على التطبيق"]},
+        {t:"المستفيدون",tbl:[["م","الاسم","التخصص"]].concat(P.map(function(x,i){return [AR(i+1),x.n,x.s];}))},
+        {t:"أبرز المخرجات",items:["تفاعل إيجابي من المستفيدين ومشاركة فاعلة","اتفاق على تطبيق ما تم عرضه في الحصص القادمة","تبادل نماذج وأدوات جاهزة للتطبيق"]}],
+      sign:[[me,isT?"المدرب":"المنفذ"],[S.meta.prin||"مدير المدرسة","مدير المدرسة"]]};
+    w=isT?"نفّذت برنامجًا تدريبيًا بعنوان «"+v.tt+"» لعدد "+P.length+" من الزملاء":"نفّذت درسًا تطبيقيًا «"+v.les+"» لعدد "+P.length+" من الزملاء";}
+  else if(id==="par"){var T2=TOP[v.top]||TOP["الشراكة مع أولياء الأمور"];
+    doc={title:"محضر اجتماع أولياء الأمور",file:"اجتماع أولياء الأمور — "+v.dt,date:v.dt,rows:[["المعلم",me],["المادة",S.meta.subj],["عدد الحاضرين",AR(v.n||"")],["المحور",v.top]],
+      secs:[{t:"محاور اللقاء",items:["التعريف بالخطة الدراسية وطرق التقويم","استعراض مستويات الطلاب العامة","دور الأسرة في المتابعة المنزلية"].concat(v.pts?v.pts.split(/\n+/):[])},
+        {t:"المرئيات",items:T2.m.slice(0,3)},{t:"التوصيات",items:T2.r}],sign:[[me,"المعلم"],[S.meta.prin||"مدير المدرسة","مدير المدرسة"]]};
+    w="عقدت لقاءً مع أولياء الأمور"+(v.n?" بحضور "+v.n:"")+" لمناقشة «"+v.top+"»";}
+  else if(id==="call"){doc={title:"استمارة استدعاء ولي أمر",file:"استدعاء ولي أمر — "+v.stu,date:v.dt,rows:[["اسم الطالب",v.stu],["الصف",v.cls],["المعلم",me],["المادة",S.meta.subj],["سبب الاستدعاء",v.why],["الموعد المقترح",v.when]],
+      secs:[{t:"",plain:1,items:["المكرم ولي أمر الطالب / "+v.stu+"   حفظه الله","السلام عليكم ورحمة الله وبركاته، وبعد:","نأمل التكرم بالحضور إلى المدرسة للتشاور بخصوص: "+v.why+"، وذلك حرصًا منا على مصلحة ابنكم وتحقيق أفضل النتائج له.","شاكرين لكم تعاونكم الدائم، وتقبلوا خالص التحية."]},
+        {t:"الإجراءات المتفق عليها (تُعبّأ بعد اللقاء)",plain:1,items:["١. ........................................................................................","٢. ........................................................................................"]}],
+      sign:[[me,"المعلم"],["ولي الأمر",""],[S.meta.prin||"مدير المدرسة","مدير المدرسة"]]};
+    w="أرسلت استمارة استدعاء لولي أمر الطالب "+v.stu+" ("+v.why+")";}
+  $("#tlSt",o).textContent="جارٍ تجهيز النموذج…";
+  docImg(doc).then(function(r){if(!r){$("#tlSt",o).textContent="تعذّر الحفظ";return;}var k=KK(Number(f.k))||f.k;addEvidence(k,r,w);o.remove();
+    toast("✓ تجهّز النموذج وانضاف شاهد في: "+itName(k),null,4500);renderTools();});}
+function $(s,r){return (r||document).querySelector(s);}
+
+/* ---------- 2) الإدارة الصفية ---------- */
+var CC=null;
+function clsList(){return S.x.cls||[];}
+function beh(cid){var b=TL().beh;if(!b[cid])b[cid]={};return b[cid];}
+function logEvt(t,cid,extra){TL().evt.push(Object.assign({t:t,c:cid,at:Date.now()},extra||{}));if(TL().evt.length>3000)TL().evt=TL().evt.slice(-3000);save();}
+function cmView(){var cs=clsList();if(!cs.length)return '<div class="card"><b>أضف فصلك أولًا</b><div class="sub">من «الاستراتيجيات» ← «فصولي»: اكتب اسم الفصل وأسماء الطلاب مرة واحدة.</div><button class="btn" data-scr="st">اذهب لفصولي</button></div>';
+  if(!CC||!cs.filter(function(c){return c.id===CC;}).length)CC=cs[0].id;var c=cs.filter(function(z){return z.id===CC;})[0],b=beh(CC),wk=Date.now()-7*864e5;
+  var ev=TL().evt.filter(function(e){return e.c===CC&&e.at>wk;}),pos=ev.filter(function(e){return e.t==="+";}).length,neg=ev.filter(function(e){return e.t==="-";}).length,rl=ev.filter(function(e){return e.t==="rules";}).length;
+  return '<div class="card"><label>الفصل</label><select id="cmC">'+cs.map(function(z){return '<option value="'+z.id+'"'+(z.id===CC?" selected":"")+'>'+esc(z.n)+'</option>';}).join("")+'</select>'+
+   '<div class="kp"><div><b>'+AR(pos)+'</b><small>تعزيز هذا الأسبوع</small></div><div><b>'+AR(neg)+'</b><small>ملاحظات سلوكية</small></div><div><b>'+AR(rl)+'</b><small>مرات عرض القوانين</small></div></div>'+
+   '<div class="dact"><button class="btn" data-cm="rules">📋 اعرض القوانين على الشاشة</button><button class="btn ghost" data-cm="pick">🎲 اختر طالبًا</button><button class="btn ghost" data-cm="timer">⏱️ مؤقت</button><button class="btn ghost" data-cm="erules">✏️ عدّل القوانين</button></div></div>'+
+   '<div class="card"><b>نقاط السلوك</b><div class="sub">اضغط على الطالب لتعطيه نقطة تعزيز أو ملاحظة</div><div class="cmg">'+c.st.map(function(n,i){var p=b[n]||0;
+     return '<button class="cms'+(p>0?" up":p<0?" dn":"")+'" data-cms="'+i+'"><b>'+esc(n)+'</b><span>'+(p>0?"+":"")+AR(p)+'</span></button>';}).join("")+'</div></div>'+
+   '<div class="card"><b>التوثيق</b><div class="dact"><button class="btn" data-cm="rep">📄 تقرير الإدارة الصفية الأسبوعي</button><button class="btn ghost" data-cm="cert">🏅 شهادة تميز لطالب</button><button class="btn ghost" data-cm="reset">↺ تصفير نقاط الفصل</button></div>'+
+   '<div class="sub">التقرير ينضاف تلقائيًا في «الإدارة الصفية»، والشهادة في «التحفيز والتكريم».</div></div>';}
+function stuSheet(i){var c=clsList().filter(function(z){return z.id===CC;})[0],n=c.st[i],o=document.createElement("div");o.className="shv";
+  o.innerHTML='<div class="sheet"><h2>'+esc(n)+'</h2><div class="sub">نقاطه: '+AR(beh(CC)[n]||0)+'</div><b>👍 تعزيز</b><div class="chips">'+POS_B.map(function(t){return '<button class="chip pos" data-bp="'+esc(t)+'">'+t+'</button>';}).join("")+
+   '</div><b>👎 ملاحظة</b><div class="chips">'+NEG_B.map(function(t){return '<button class="chip neg" data-bn="'+esc(t)+'">'+t+'</button>';}).join("")+'</div><button class="btn ghost" data-ui="close">إغلاق</button></div>';
+  o.addEventListener("click",function(ev){var d;if(ev.target===o||ev.target.closest("[data-ui=close]")){o.remove();return;}
+    if((d=ev.target.closest("[data-bp],[data-bn]"))){var pos=!!d.dataset.bp,b=beh(CC);b[n]=(b[n]||0)+(pos?1:-1);logEvt(pos?"+":"-",CC,{s:n,r:d.dataset.bp||d.dataset.bn});o.remove();renderTools();toast((pos?"👍 ":"📝 ")+n+": "+(d.dataset.bp||d.dataset.bn),null,1600);}});
+  document.body.appendChild(o);}
+function fullShow(html,onClose){var o=document.createElement("div");o.className="tlfull";o.innerHTML='<button class="tlx">✕</button>'+html;document.body.appendChild(o);
+  o.querySelector(".tlx").onclick=function(){o.remove();if(onClose)onClose();};return o;}
+function showRules(){logEvt("rules",CC);fullShow('<h1>📋 قوانين فصلنا</h1><ol>'+rules().map(function(r){return '<li>'+esc(r)+'</li>';}).join("")+'</ol>',renderTools);}
+function showPick(){var c=clsList().filter(function(z){return z.id===CC;})[0];if(!c||!c.st.length)return;var o=fullShow('<h1>🎲</h1><div class="tlbig" id="tlPk">…</div><button class="btn" id="tlAg">اختر مرة ثانية</button>'),run=function(){var k=0,el=o.querySelector("#tlPk"),iv=setInterval(function(){el.textContent=c.st[Math.floor(Math.random()*c.st.length)];if(++k>18){clearInterval(iv);logEvt("pick",CC);}},70);};run();o.querySelector("#tlAg").onclick=run;}
+function showTimer(){var left=0,iv=null,o=fullShow('<h1>⏱️ مؤقت النشاط</h1><div class="tlbig" id="tlTm">٠٠:٠٠</div><div class="dact" style="justify-content:center">'+[1,2,3,5,10].map(function(m){return '<button class="btn ghost" data-tm="'+m+'">'+AR(m)+' د</button>';}).join("")+'</div>',function(){clearInterval(iv);});
+  o.addEventListener("click",function(ev){var d=ev.target.closest("[data-tm]");if(!d)return;left=Number(d.dataset.tm)*60;clearInterval(iv);var el=o.querySelector("#tlTm");
+    var draw=function(){el.textContent=AR(String(Math.floor(left/60)).padStart(2,"0"))+":"+AR(String(left%60).padStart(2,"0"));};draw();
+    iv=setInterval(function(){left--;draw();if(left<=0){clearInterval(iv);el.textContent="انتهى الوقت ⏰";try{beep();}catch(e){}}},1000);});}
+function editRules(){var o=document.createElement("div");o.className="shv";o.innerHTML='<div class="sheet"><h2>✏️ قوانين الفصل</h2><div class="sub">كل قانون في سطر</div><textarea id="tlR" rows="8">'+esc(rules().join("\n"))+'</textarea><button class="btn" id="tlRs">حفظ</button><button class="btn ghost" data-ui="close">إلغاء</button></div>';
+  o.addEventListener("click",function(ev){if(ev.target===o||ev.target.closest("[data-ui=close]"))o.remove();});document.body.appendChild(o);
+  o.querySelector("#tlRs").onclick=function(){TL().rules=o.querySelector("#tlR").value.split(/\n+/).map(function(s){return s.trim();}).filter(Boolean);save();o.remove();toast("✓ حُفظت القوانين");};}
+function cmReport(){var c=clsList().filter(function(z){return z.id===CC;})[0],wk=Date.now()-7*864e5,ev=TL().evt.filter(function(e){return e.c===CC&&e.at>wk;}),b=beh(CC);
+  var cnt=function(t){return ev.filter(function(e){return e.t===t;}).length;},rs={};ev.forEach(function(e){if(e.r)rs[(e.t==="+"?"👍 ":"📝 ")+e.r]=(rs[(e.t==="+"?"👍 ":"📝 ")+e.r]||0)+1;});
+  var top=c.st.slice().sort(function(a,z){return (b[z]||0)-(b[a]||0);}).filter(function(n){return (b[n]||0)>0;}).slice(0,5);
+  return docImg({title:"تقرير الإدارة الصفية الأسبوعي",file:"تقرير الإدارة الصفية — "+c.n+" — "+hDate(),rows:[["الفصل",c.n],["عدد الطلاب",AR(c.st.length)],["مرات عرض القوانين",AR(cnt("rules"))],["نقاط التعزيز",AR(cnt("+"))],["الملاحظات السلوكية",AR(cnt("-"))],["الاختيار العشوائي",AR(cnt("pick"))+" مرة"]],
+    secs:[{t:"القوانين الصفية المعتمدة",items:rules()},{t:"أكثر السلوكيات تكرارًا",bars:Object.keys(rs).sort(function(a,z){return rs[z]-rs[a];}).slice(0,6).map(function(k){return [k,rs[k],k.indexOf("👍")===0?"#0d6b52":"#c0392b"];})},
+      {t:"نجوم الأسبوع",items:top.length?top.map(function(n){return n+" ("+AR(b[n])+" نقطة)";}):["لا توجد نقاط بعد"]},
+      {t:"الإجراءات المتبعة",items:["عرض القوانين الصفية ومناقشتها مع الطلاب","تعزيز السلوك الإيجابي فورًا بنقاط ولوحة شرف","تنظيم الطلاب في مجموعات حسب طبيعة النشاط","تنويع نبرة الصوت والتواصل البصري لضبط الانتباه","التواصل مع ولي الأمر عند تكرار السلوك غير المرغوب"]}],
+    sign:[[S.meta.name||"المعلم","المعلم"],[S.meta.prin||"مدير المدرسة","مدير المدرسة"]]}).then(function(r){
+      addEvidence(itKey(8,0),r,"عرضت القوانين الصفية ووثّقت الإدارة الصفية لفصل "+c.n);addEvidence(itKey(8,2),null,"عزّزت الانضباط بنظام نقاط السلوك ("+cnt("+")+" تعزيزًا هذا الأسبوع)");
+      toast("✓ انضاف تقرير الإدارة الصفية في ملفك",null,4000);});}
+function certFor(n){var W=1754,H=1240,c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d"),F=function(w,sz){return w+" "+sz+"px "+RFONT;};
+  return (document.fonts?document.fonts.load(F(700,60)):Promise.resolve()).then(function(){x.fillStyle="#fffdf7";x.fillRect(0,0,W,H);x.strokeStyle="#c9962b";x.lineWidth=14;x.strokeRect(40,40,W-80,H-80);x.strokeStyle="#0d6b52";x.lineWidth=4;x.strokeRect(70,70,W-140,H-140);
+    x.textAlign="center";x.direction="rtl";x.fillStyle="#0d6b52";x.font=F(700,92);x.fillText("شهادة تميّز",W/2,260);x.fillStyle="#5b6b66";x.font=F(400,40);x.fillText("يسرّنا أن نقدّم هذه الشهادة للطالب المتميز",W/2,380);
+    x.fillStyle="#c9962b";x.font=F(700,110);x.fillText(n,W/2,540);x.fillStyle="#13201c";x.font=F(400,40);x.fillText("تقديرًا لانضباطه ومشاركته المتميزة في مادة "+(S.meta.subj||"")+"، متمنين له دوام التفوق",W/2,660);
+    x.font=F(400,32);x.fillStyle="#5b6b66";x.fillText(hDate(),W/2,760);x.font=F(600,34);x.fillStyle="#13201c";x.fillText("المعلم: "+(S.meta.name||""),W*0.72,1010);x.fillText("مدير المدرسة: "+(S.meta.prin||""),W*0.28,1010);
+    return new Promise(function(res){c.toBlob(res,"image/png");});}).then(function(b){return saveFile(new File([b],"شهادة تميز — "+n+".png",{type:"image/png"}));});}
+function certSheet(){var c=clsList().filter(function(z){return z.id===CC;})[0],b=beh(CC),o=document.createElement("div");o.className="shv";
+  o.innerHTML='<div class="sheet"><h2>🏅 شهادة تميز</h2><div class="sub">اختر الطالب</div><div class="chips">'+c.st.slice().sort(function(a,z){return (b[z]||0)-(b[a]||0);}).map(function(n){return '<button class="chip pos" data-ct="'+esc(n)+'">'+esc(n)+((b[n]||0)>0?" ⭐"+AR(b[n]):"")+'</button>';}).join("")+'</div><button class="btn ghost" data-ui="close">إغلاق</button></div>';
+  o.addEventListener("click",function(ev){var d;if(ev.target===o||ev.target.closest("[data-ui=close]")){o.remove();return;}
+    if((d=ev.target.closest("[data-ct]"))){var n=d.dataset.ct;o.remove();certFor(n).then(function(r){addEvidence(itKey(4,7),r,"كرّمت الطالب "+n+" بشهادة تميز");
+      toast("✓ تجهزت الشهادة وانضافت في «التحفيز والتكريم» — اطبعها من المرفقات",null,4500);});}});document.body.appendChild(o);}
+
+/* ---------- 3) تحليل النتائج + الخطط العلاجية والإثرائية ---------- */
+var BANDS=[["متقدم",90,"#0d6b52"],["متمكن",75,"#2e8b57"],["يحتاج دعمًا",50,"#c9962b"],["علاجي",0,"#c0392b"]];
+function band(p){for(var i=0;i<BANDS.length;i++)if(p>=BANDS[i][1])return i;return 3;}
+function resView(){var cs=clsList();
+  return '<div class="card"><b>تحليل نتائج اختبار</b><div class="sub">اختر الفصل، واكتب درجة كل طالب. أو الصق عمود الدرجات من ملف نور (درجة في كل سطر بنفس ترتيب الأسماء).</div>'+
+   (cs.length?'<label>الفصل</label><select id="rsC">'+cs.map(function(z){return '<option value="'+z.id+'">'+esc(z.n)+'</option>';}).join("")+'</select>':'<div class="sub">أضف فصلك أولًا من «الاستراتيجيات» ← «فصولي».</div>')+
+   '<label>اسم الاختبار</label><input id="rsT" placeholder="مثال: الاختبار التشخيصي — الوحدة الأولى"><label>الدرجة العظمى</label><input id="rsM" inputmode="decimal" value="20">'+
+   '<label>المهارات المقيسة (اختياري — كل مهارة في سطر مع نسبة إتقان الفصل فيها)</label><textarea id="rsK" rows="3" placeholder="مثال:\nالتمييز بين المد الطويل والقصير - 55\nكتابة التاء المربوطة - 80"></textarea>'+
+   '<label>الصق الدرجات (اختياري)</label><textarea id="rsP" rows="2" placeholder="١٨\n١٥\n٩ …"></textarea><div id="rsG" class="rsg"></div>'+
+   '<button class="btn" data-rs="go">📊 حلّل وأنشئ التقرير والخطط</button></div>'+
+   (TL().res.length?'<div class="card"><b>تحليلات سابقة</b>'+TL().res.slice(-6).reverse().map(function(r){return '<div class="sub">• '+esc(r.t)+" — "+esc(r.c)+" — متوسط "+AR(r.avg)+"٪ — "+r.d+'</div>';}).join("")+'</div>':"");}
+function rsGrid(){var cs=clsList(),cid=($("#rsC")||{}).value,c=cs.filter(function(z){return z.id===cid;})[0],g=$("#rsG");if(!g)return;
+  g.innerHTML=c?c.st.map(function(n,i){return '<div class="rsr"><span>'+esc(n)+'</span><input data-rsi="'+i+'" inputmode="decimal" placeholder="—"></div>';}).join(""):"";}
+function rsRun(){var cs=clsList(),c=cs.filter(function(z){return z.id===($("#rsC")||{}).value;})[0];if(!c)return toast("اختر الفصل");
+  var M=num($("#rsM").value)||20,T=$("#rsT").value.trim()||"اختبار",pasted=$("#rsP").value.trim().split(/\n+/).map(num);
+  var sc=c.st.map(function(n,i){var e=document.querySelector('[data-rsi="'+i+'"]'),v=e&&e.value.trim()!==""?num(e.value):(pasted[i]!=null&&!isNaN(pasted[i])&&$("#rsP").value.trim()?pasted[i]:null);return {n:n,v:v};}).filter(function(x){return x.v!=null&&!isNaN(x.v);});
+  if(sc.length<2)return toast("اكتب درجات طالبين على الأقل");
+  sc.forEach(function(x){x.p=Math.max(0,Math.min(100,Math.round(x.v/M*100)));x.b=band(x.p);});
+  var avg=Math.round(sc.reduce(function(a,x){return a+x.p;},0)/sc.length),mx=Math.max.apply(null,sc.map(function(x){return x.p;})),mn=Math.min.apply(null,sc.map(function(x){return x.p;})),pass=Math.round(sc.filter(function(x){return x.p>=50;}).length/sc.length*100);
+  var sk=$("#rsK").value.trim().split(/\n+/).map(function(l){var m=l.match(/^(.*?)[\s\-–—:،]+([\d٠-٩.]+)\s*%?$/);return m?{t:m[1].trim(),p:num(m[2])}:(l.trim()?{t:l.trim(),p:null}:null);}).filter(Boolean);
+  var weak=sk.filter(function(s){return s.p!=null&&s.p<75;}).sort(function(a,z){return a.p-z.p;}),strong=sk.filter(function(s){return s.p!=null&&s.p>=75;});
+  var rem=sc.filter(function(x){return x.b>=2;}),enr=sc.filter(function(x){return x.b===0;}),meName=S.meta.name||"المعلم",sg=[[meName,"المعلم"],[S.meta.prin||"مدير المدرسة","مدير المدرسة"]];
+  var weakT=weak.length?weak.map(function(s){return s.t;}):["المهارات التي لم يتقنها الطالب في «"+T+"»"];
+  var rep={title:"تقرير تحليل نتائج المتعلمين",file:"تحليل نتائج — "+T+" — "+c.n,rows:[["الاختبار",T],["الفصل",c.n],["عدد المختبَرين",AR(sc.length)],["الدرجة العظمى",AR(M)],["متوسط الفصل",AR(avg)+"٪"],["نسبة النجاح",AR(pass)+"٪"],["أعلى نسبة",AR(mx)+"٪"],["أدنى نسبة",AR(mn)+"٪"]],
+    secs:[{t:"توزيع الطلاب على المستويات",bars:BANDS.map(function(b,i){var n=sc.filter(function(x){return x.b===i;}).length;return [b[0]+" ("+(i<3?"≥"+AR(b[1]):"أقل من ٥٠")+"٪)",n,b[2],AR(n)+" طالب"];})}]
+      .concat(sk.length?[{t:"إتقان المهارات",bars:sk.filter(function(s){return s.p!=null;}).map(function(s){return [s.t,s.p,s.p>=75?"#0d6b52":s.p>=50?"#c9962b":"#c0392b",AR(s.p)+"٪"];})}]:[])
+      .concat([{t:"نقاط القوة",items:(strong.length?strong.map(function(s){return "إتقان جيد في: "+s.t;}):[]).concat(enr.length?["عدد "+enr.length+" طالب في المستوى المتقدم"]:[]).concat([avg>=75?"متوسط الفصل مرتفع ويعكس فاعلية التدريس":"وجود قاعدة يمكن البناء عليها لرفع المستوى"])},
+        {t:"نقاط الضعف والإجراءات",items:(weak.length?weak.map(function(s){return "ضعف في: "+s.t+" ("+AR(s.p)+"٪) ← خطة علاجية";}):[]).concat(rem.length?["عدد "+rem.length+" طالب يحتاج دعمًا ← خطة علاجية فردية"]:["لا يوجد طلاب في مستوى العلاج"])}]),sign:sg};
+  var remD={title:"خطة علاجية للمهارات المتدنية",color:"#8a3b12",file:"خطة علاجية — "+T+" — "+c.n,rows:[["الاختبار",T],["الفصل",c.n],["عدد الطلاب",AR(rem.length)],["مدة التنفيذ","أسبوعان"]],
+    secs:[{t:"المهارات المستهدفة",items:weakT},{t:"الطلاب المستهدفون",tbl:[["م","الطالب","النسبة","المستوى"]].concat(rem.map(function(x,i){return [AR(i+1),x.n,AR(x.p)+"٪",BANDS[x.b][0]];}))},
+      {t:"الإجراءات العلاجية",items:REM_ACT},{t:"مؤشرات النجاح",items:["وصول الطالب إلى ٧٥٪ فأكثر في إعادة القياس","تحسن ملحوظ في أداء المهارة داخل الحصة"]}],sign:sg};
+  var enrD={title:"خطة إثرائية للمتميزين",color:"#1d4e89",file:"خطة إثرائية — "+T+" — "+c.n,rows:[["الاختبار",T],["الفصل",c.n],["عدد الطلاب",AR(enr.length)],["المدة","فصل دراسي"]],
+    secs:[{t:"المهارات المتقنة",items:strong.length?strong.map(function(s){return s.t;}):["مهارات «"+T+"»"]},{t:"الطلاب المستهدفون",tbl:[["م","الطالب","النسبة"]].concat(enr.map(function(x,i){return [AR(i+1),x.n,AR(x.p)+"٪"];}))},
+      {t:"الأنشطة الإثرائية",items:ENR_ACT},{t:"المخرجات المتوقعة",items:["منتج إثرائي لكل طالب يُعرض على زملائه","تنمية مهارات التفكير العليا والقيادة"]}],sign:sg};
+  $("[data-rs=go]").textContent="جارٍ التحليل…";
+  docImg(rep).then(function(r){addEvidence(itKey(9,0),r,"حلّلت نتائج «"+T+"» لفصل "+c.n+" (متوسط "+avg+"٪، نجاح "+pass+"٪)");addEvidence(itKey(4,6),r?{id:r.id,n:r.n}:null,"أعددت تقرير تحليل نتائج «"+T+"»");
+      addEvidence(itKey(9,1),null,"حدّدت نقاط القوة والضعف في «"+T+"»");if(weak.length||rem.length)addEvidence(itKey(4,1),null,"حدّدت المهارات المفقودة: "+weakT.slice(0,3).join("، "));
+      return rem.length?docImg(remD):null;})
+   .then(function(r){if(r){addEvidence(itKey(4,2),r,"أعددت خطة علاجية لعدد "+rem.length+" طالب");addEvidence(itKey(5,3),null,"نفّذت الخطة العلاجية للمهارات المفقودة");}return enr.length?docImg(enrD):null;})
+   .then(function(r){if(r){addEvidence(itKey(4,3),r,"أعددت خطة إثرائية لعدد "+enr.length+" طالب متميز");addEvidence(itKey(5,4),null,"نفّذت الخطة الإثرائية للمتميزين");}
+      TL().res.push({t:T,c:c.n,avg:avg,d:hDate()});save();renderTools();
+      toast("✓ تجهز التقرير"+(rem.length?" والخطة العلاجية":"")+(enr.length?" والإثرائية":"")+" وانضافت لملفك",null,5000);});}
+
+/* ---------- الشاشة ---------- */
+var TT="forms";
+function renderTools(){var s=$("#tab-tl");if(!s)return;var b=$("#tlBody");if(!b)return;
+  var tab=function(k,l){return '<button class="'+(TT===k?"on":"")+'" data-tt="'+k+'">'+l+'</button>';};
+  b.innerHTML='<div class="tltabs">'+tab("forms","📝 المحاضر والنماذج")+tab("cm","🧑‍🏫 الإدارة الصفية")+tab("res","📊 تحليل النتائج والخطط")+'</div>'+
+   (TT==="forms"?'<div class="sub" style="margin:6px 2px 10px">اكتب أسماء المعلمين وتخصصاتهم مرة وحدة، ويطلع النموذج كامل بالمرئيات والتوصيات والتوقيعات، وينضاف شاهد تلقائيًا.</div><div class="mlist">'+
+     Object.keys(FORMS).map(function(k){var f=FORMS[k],it=KK(Number(f.k))||f.k,has=S.it[it]&&(S.it[it].fl||[]).length;return '<button class="mrow" data-tf="'+k+'"><span>'+f.ic+'</span><div><b>'+f.t+(has?' <small style="color:var(--brand)">✓ موثّق</small>':'')+'</b><small>'+f.d+' · '+esc(itName(it))+'</small></div><span class="chv">‹</span></button>';}).join("")+'</div>'
+    :TT==="cm"?cmView():resView());
+  if(TT==="res")rsGrid();}
+(function(){
+  var css=document.createElement("style");css.textContent=[
+   ".tltabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:8px}.tltabs button{flex:0 0 auto;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:7px 14px;font:inherit;font-size:13px;cursor:pointer}.tltabs button.on{background:var(--brand);color:#fff;border-color:var(--brand)}",
+   "#tab-tl .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-bottom:10px}#tab-tl label,.shv label{display:block;font-size:12.5px;color:var(--muted);margin:8px 0 3px}",
+   "#tab-tl select,#tab-tl input,#tab-tl textarea,.shv textarea,.shv select{width:100%;box-sizing:border-box;font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}",
+   ".cmg{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:7px;margin-top:8px}.cms{border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:9px 6px;font:inherit;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;gap:3px;align-items:center}.cms b{font-size:12.5px}.cms span{font-size:16px;font-weight:700}.cms.up{border-color:var(--brand);background:var(--brandS)}.cms.dn{border-color:#e2a55b;background:#fdeedd}",
+   ".chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}.chip{border:1.5px solid var(--line);border-radius:99px;padding:6px 12px;background:var(--card);font:inherit;font-size:13px;color:var(--ink);cursor:pointer}.chip.pos{border-color:var(--brand)}.chip.neg{border-color:#e2a55b}",
+   ".tlfull{position:fixed;inset:0;z-index:9999;background:linear-gradient(160deg,#0b4f3d,#0d6b52);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center}.tlfull h1{font-size:34px;margin:0 0 18px}.tlfull ol{font-size:24px;line-height:2;text-align:right;max-width:700px}.tlx{position:absolute;top:16px;left:16px;font-size:22px;background:rgba(255,255,255,.15);border:0;color:#fff;border-radius:50%;width:46px;height:46px;cursor:pointer}.tlbig{font-size:54px;font-weight:700;margin:20px 0}",
+   ".rsg{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:8px 0}.rsr{display:flex;align-items:center;gap:6px;font-size:12.5px}.rsr span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rsr input{width:64px!important;padding:5px!important;text-align:center}",
+   ".btn.ghost{background:transparent;color:var(--brand);border:1.5px solid var(--brand)}.dact .btn{margin:0}"].join("\n");document.head.appendChild(css);
+  var sec=document.createElement("section");sec.id="tab-tl";sec.hidden=true;sec.innerHTML='<div class="sbk"><button class="back" data-scr="more" style="margin:0">→ رجوع</button><h2>🧰 أدوات المعلم</h2></div><div id="tlBody"></div>';
+  var mo=$("#tab-more");if(mo){mo.parentNode.insertBefore(sec,mo.nextSibling);var ml=mo.querySelector(".mlist");if(ml){var r=document.createElement("button");r.className="mrow";r.setAttribute("data-tl","1");
+      r.innerHTML='<span>🧰</span><div><b>أدوات المعلم <small style="color:var(--gold)">جديد</small></b><small>المحاضر الجاهزة، الإدارة الصفية، تحليل النتائج والخطط</small></div><span class="chv">‹</span>';ml.insertBefore(r,ml.firstChild);}}
+  var qa=document.querySelector("#dashBody .qa");
+  var _g2=goTab;goTab=function(name){_g2(name);sec.hidden=(name!=="tl");if(name==="tl"){$$("section[id^=tab-]").forEach(function(z){if(z!==sec)z.hidden=true;});$$(".bnav button").forEach(function(b){b.classList.toggle("on",b.dataset.scr==="more");});renderTools();}};
+  document.addEventListener("click",function(ev){var t=ev.target,d;
+    if(t.closest("[data-tl]")){TT="forms";goTab("tl");window.scrollTo(0,0);return;}
+    if((d=t.closest("[data-tt]"))){TT=d.dataset.tt;renderTools();return;}
+    if((d=t.closest("[data-tf]"))){formSheet(d.dataset.tf);return;}
+    if((d=t.closest("[data-cms]"))){stuSheet(Number(d.dataset.cms));return;}
+    if((d=t.closest("[data-cm]"))){var a=d.dataset.cm;if(a==="rules")showRules();else if(a==="pick")showPick();else if(a==="timer")showTimer();else if(a==="erules")editRules();else if(a==="rep")cmReport();else if(a==="cert")certSheet();
+      else if(a==="reset"&&confirm("تصفير نقاط هذا الفصل؟")){TL().beh[CC]={};save();renderTools();}return;}
+    if((d=t.closest("[data-rs]"))){rsRun();return;}});
+  document.addEventListener("change",function(ev){if(ev.target.id==="cmC"){CC=ev.target.value;renderTools();}if(ev.target.id==="rsC")rsGrid();});
+})();
+window.TLx={formSheet:formSheet,renderTools:renderTools};
+})();
+
 
 })();
 </script>
