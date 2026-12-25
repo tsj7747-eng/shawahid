@@ -417,7 +417,7 @@ th{color:var(--muted);font-weight:600;font-size:11px}
 /* ================= إعدادات المنتج والتخزين ================= */
 var PRODUCT="SHAWAHID",VERSION="1",SELLER_WA="966533243387";
 /* رقم إصدار البرنامج للمستخدم (غير رقم الترخيص VERSION) */
-var APP_VER="2.6";
+var APP_VER="2.6.1";
 var PUBLIC_KEY={"kty": "EC", "x": "lhhgqnPakrm0Th_UjGXUSFIZUG8Al2ymWhC0-aDv2zI", "y": "aD_FeunDFVqxvxaLmeWBF_83h3hfIDRs9SyOqF9aJ18", "crv": "P-256"};
 var LS_STATE="sh_state_v1",LS_DEV="sh-device",LS_LIC="sh-lic";
 var IS_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
@@ -2393,7 +2393,7 @@ function wsHead(kind,title,P){var W=wsS();
    '<h1>'+esc(kind)+(title?': '+esc(title):'')+'</h1><div class="nm">اسم الطالب: ................................................   الفصل: ..........</div>';}
 function seedShuf(a,seed){a=a.slice();var x=seed||7;for(var i=a.length-1;i>0;i--){x=(x*9301+49297)%233280;var j=Math.floor(x/233280*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
 function wsQs(Q,key,seed){var by={mc:[],tf:[],fill:[],match:[],open:[]};Q.forEach(function(q){(by[q.t]||by.open).push(q);});var h="",n=0,sec=function(t){n++;return '<h2>السؤال '+["","الأول","الثاني","الثالث","الرابع","الخامس","السادس"][n]+': '+t+'</h2>';};
-  if(by.mc.length){h+=sec("اختر الإجابة الصحيحة");by.mc.forEach(function(q,i){h+='<div class="q"><b>'+AR(i+1)+'. '+esc(q.q)+'</b>'+q.c.map(function(c,j){return '<div class="op">'+(key&&j===q.a?'☑':'☐')+' '+esc(c)+'</div>';}).join("")+'</div>';});}
+  if(by.mc.length){h+=sec("اختر الإجابة الصحيحة");by.mc.forEach(function(q,i){var ix=seedShuf(q.c.map(function(_,j){return j;}),seed+i*7+q.q.length);h+='<div class="q"><b>'+AR(i+1)+'. '+esc(q.q)+'</b>'+ix.map(function(j){return '<div class="op">'+(key&&j===q.a?'☑':'☐')+' '+esc(q.c[j])+'</div>';}).join("")+'</div>';});}
   if(by.tf.length){h+=sec("ضع علامة (✓) أمام العبارة الصحيحة وعلامة (✗) أمام الخطأ");by.tf.forEach(function(q,i){h+='<div class="q tf">'+AR(i+1)+'. '+esc(q.q)+' <span class="bx">( '+(key?(q.a?'✓':'✗'):'&nbsp;&nbsp;&nbsp;')+' )</span></div>';});}
   if(by.fill.length){h+=sec("أكمل الفراغ");by.fill.forEach(function(q,i){h+='<div class="q">'+AR(i+1)+'. '+esc(q.q).replace(/_{3,}/g,'<u>'+(key?' '+esc(q.a)+' ':'&nbsp;'.repeat(18))+'</u>')+'</div>';});}
   by.match.forEach(function(q){var R=seedShuf(q.p.map(function(p){return p[1];}),seed+q.p.length);h+=sec("صِل كل كلمة بما يناسبها");h+='<table class="mt">'+q.p.map(function(p,i){return '<tr><td>'+AR(i+1)+'. '+esc(p[0])+'</td><td class="dt">•&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;•</td><td>'+(key?'('+AR(q.p.findIndex(function(z){return z[1]===R[i];})+1)+') ':'')+esc(R[i])+'</td></tr>';}).join("")+'</table>';});
