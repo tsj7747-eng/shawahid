@@ -417,7 +417,7 @@ th{color:var(--muted);font-weight:600;font-size:11px}
 /* ================= إعدادات المنتج والتخزين ================= */
 var PRODUCT="SHAWAHID",VERSION="1",SELLER_WA="966533243387";
 /* رقم إصدار البرنامج للمستخدم (غير رقم الترخيص VERSION) */
-var APP_VER="2.7.2";
+var APP_VER="2.8";
 var PUBLIC_KEY={"kty": "EC", "x": "lhhgqnPakrm0Th_UjGXUSFIZUG8Al2ymWhC0-aDv2zI", "y": "aD_FeunDFVqxvxaLmeWBF_83h3hfIDRs9SyOqF9aJ18", "crv": "P-256"};
 var LS_STATE="sh_state_v1",LS_DEV="sh-device",LS_LIC="sh-lic";
 var IS_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
@@ -600,7 +600,7 @@ function bnd(e,i){
       return '<button type="button" data-v="'+n+'" aria-pressed="'+(v===n)+'">'+AR(n)+'</button>';}).join("")+'</div>'+
     '<div class="bd"><textarea data-d="'+k+'" placeholder="الوصف / الشاهد — ماذا نفّذت بالضبط، ومتى، وما المرفق؟">'+esc(o.d)+'</textarea>'+
     '<div class="hintline"><span>'+(v?LBL[v]:"بلا تقدير")+'</span>'+
-    '<button class="wand" data-w="'+k+'">✦ صُغ الشاهد</button></div>'+
+    '<span style="display:flex;gap:10px"><button class="wand" data-rf="'+k+'">📝 نموذج جاهز</button><button class="wand" data-w="'+k+'">✦ صُغ الشاهد</button></span></div>'+
     '<div class="files">'+(o.fl||[]).map(function(f,j){
       return '<span class="fchip">'+fileLink(f)+
       '<button data-fdel="'+k+'|'+j+'" title="إزالة">×</button></span>';}).join("")+
@@ -2521,6 +2521,54 @@ function tkColsEdit(){var o=document.createElement("div");o.className="shv";o.in
   o.querySelector("#tkCs").onclick=function(){var cols=o.querySelector("#tkCl").value.split(/\n+/).map(function(l){var m=l.split(/\s+-\s+|\s*[:：]\s*/);var v=num(m[1]),nm=m[0].trim(),old=tkCols().concat(defGr()).filter(function(c){return c.n===nm;})[0];return nm&&!isNaN(v)?{n:nm,m:v,d:old&&old.d||"",auto:old&&old.auto||0,avg:old&&old.avg||(/الشهري/.test(nm)?1:0)}:null;}).filter(Boolean);
     if(!cols.length){toast("اكتب بندًا واحدًا على الأقل");return;}tkRec().cols=cols;save();o.remove();renderTools();};}
 
+/* ---------- نموذج جاهز داخل كل بند في «ملفي» ---------- */
+var RF_EL=[
+ ["التزمت بالمهام الوظيفية وفق الأنظمة والتعليمات","وثّقت الالتزام في السجلات المعتمدة بالمدرسة","تعاونت مع الإدارة والزملاء في تنفيذ المهام"],
+ ["شاركت بفاعلية مع الزملاء في التطوير المهني","تبادلت الخبرات والممارسات التدريسية","طبّقت ما اكتسبته داخل الفصل"],
+ ["تواصلت مع أولياء الأمور عبر القنوات الرسمية للمدرسة","أطلعتهم على مستوى أبنائهم وتقدمهم","تابعت ما اتفقنا عليه مع الأسرة"],
+ ["خططت لاستراتيجيات تناسب أهداف الدرس وحاجات الطلاب","نفّذت الاستراتيجية بخطواتها داخل الفصل","قوّمت أثر الاستراتيجية على تعلم الطلاب"],
+ ["شخّصت مستوى الطلاب بأدوات تقويم متنوعة","حددت المهارات التي تحتاج دعمًا أو إثراء","تابعت تقدم الطلاب ووثقت النتائج"],
+ ["أعددت الخطة وسلّمتها في الوقت المحدد","نفّذت الخطة وفق التوزيع الزمني","راجعت سير التنفيذ وعدّلت عند الحاجة"],
+ ["وظّفت الوسائل والتقنيات المناسبة للدرس","راعيت الفروق الفردية وأنماط التعلم","فعّلت المنصات التعليمية مع الطلاب"],
+ ["هيأت بيئة صفية آمنة ومحفزة للتعلم","راعيت الأمان الجسدي والنفسي للطلاب","شجعت الطلاب على المشاركة والتعبير"],
+ ["عرضت القوانين الصفية ووضحتها للطلاب","تابعت تطبيق القوانين وعززت الانضباط","نظمت الطلاب بما يناسب نشاط الحصة"],
+ ["حللت نتائج التقويم بالأرقام والنسب","حددت نقاط القوة والضعف لكل مهارة","بنيت القرارات التعليمية على نتائج التحليل"],
+ ["نوّعت أدوات التقويم ومصادره","قدّمت تغذية راجعة فورية ومحددة","استخدمت نتائج التقويم في تحسين التعلم"]];
+var RF_IT={
+ "7.0":["تفقدت الفصل يوميًا (الأفياش، النوافذ، الممرات، المقاعد) وأبلغت عن أي خطر","رتبت المقاعد بما يسمح بالحركة الآمنة وممرات الخروج","وجّهت الطلاب لإجراءات السلامة ومخارج الطوارئ","أبعدت الأدوات الحادة والمواد الخطرة عن متناول الطلاب"],
+ "7.1":["تعاملت مع الطلاب باحترام ودون سخرية أو تهديد","تقبلت الخطأ بوصفه فرصة للتعلم","استمعت لمشكلات الطلاب ووجهت من يحتاج إلى الموجه الطلابي","اتفقت مع الطلاب على قواعد الاحترام المتبادل"],
+ "7.2":["خصصت وقتًا لمشاركة الطلاب آراءهم وأفكارهم","استخدمت استراتيجيات الحوار والمناقشة (فكّر-زاوج-شارك)","شجعت الطلاب الخجولين ونوعت طرق المشاركة (شفهي، كتابي، رسم)","عرضت إنتاج الطلاب في ركن الفصل"],
+ "7.3":["نوعت أساليب التعلم (ألعاب تعليمية، تعلم تعاوني، مسابقات)","ربطت الدرس باهتمامات الطلاب وحياتهم","استخدمت التعزيز المعنوي والمادي ولوحة النجوم","قدمت تحديات تناسب مستويات الطلاب المختلفة"],
+ "8.3":["نوّعت نبرة صوتي بين الشرح والتنبيه والتعزيز","استخدمت لغة الجسد والإشارات المتفق عليها","خفضت صوتي لجذب الانتباه بدل رفعه"],
+ "8.4":["وزعت الطلاب في مجموعات متجانسة أو غير متجانسة حسب النشاط","حددت أدوار أفراد المجموعة","نظمت الانتقال بين الأنشطة بإشارات واضحة"],
+ "2.0":["تواصلت مع أولياء الأمور عبر منصة مدرستي والرسائل الرسمية","أبلغتهم بالإنجازات والملاحظات أولًا بأول","استقبلت استفساراتهم ورددت عليها في وقت مناسب"],
+ "2.4":["أشركت أولياء الأمور في متابعة الواجبات والأنشطة المنزلية","دعوتهم للمشاركة في مناسبات وأنشطة الفصل","استطلعت آراءهم حول تعلم أبنائهم"],
+ "2.5":["حدّثت سجل متابعة الطالب أسبوعيًا","أطلعت ولي الأمر على السجل ودرجات ابنه","دونت ملاحظات ولي الأمر وتابعتها"],
+ "10.2":["قدمت تغذية راجعة مكتوبة على أوراق العمل والدفاتر","استخدمت عبارات تحفيزية محددة توضح الصواب والخطأ","أتحت للطالب تصحيح خطئه بعد التغذية الراجعة"]};
+var RF_GO={"4.1":"res","4.2":"res","4.3":"res","4.6":"res","9.0":"res","9.1":"res","4.7":"cm","4.0":"ws","4.4":"tk","2.5":"tk","9.2":"tk","5.3":"ws","5.4":"ws","10.1":"ws","10.5":"ws","10.4":"tk"};
+var RF_GOE={7:"cm",8:"cm"},RF_TN={res:"📊 تحليل النتائج والخطط",cm:"🧑‍🏫 الإدارة الصفية",ws:"📚 أوراق العمل",tk:"📋 متابعة الطلاب"};
+function rfIdx(k){var z=String(k).split(".");return {e:Number(z[0])-1,i:Number(z[1])};}
+function readySheet(k){var p=rfIdx(k),key=p.e+"."+p.i,name=itName(k),fs=Object.keys(FORMS).filter(function(f){return FORMS[f].k===key;}),go=RF_GO[key]||RF_GOE[p.e];
+  var pr=(RF_IT[key]||RF_EL[p.e]||RF_EL[0]).join("\n"),o=document.createElement("div");o.className="shv";
+  o.innerHTML='<div class="sheet"><h2>📝 نموذج جاهز</h2><div class="sub">'+esc(name)+'</div>'+
+   (fs.length?'<div class="mlist" style="margin:10px 0">'+fs.map(function(f){return '<button class="mrow" data-rff="'+f+'"><span>'+FORMS[f].ic+'</span><div><b>'+FORMS[f].t+'</b><small>'+FORMS[f].d+'</small></div><span class="chv">‹</span></button>';}).join("")+'</div>':'')+
+   (go?'<button class="btn ghost" data-rfg="'+go+'" style="margin:6px 0">افتح أداة «'+RF_TN[go]+'» ‹</button>':'')+
+   '<h3 style="margin:12px 0 4px;font-size:15px">تقرير تنفيذ جاهز</h3><div class="sub">عدّل الإجراءات حسب ما نفّذت، ثم اضغط إنشاء.</div>'+
+   '<label>الإجراءات المنفذة (كل إجراء في سطر)</label><textarea id="rfP" rows="5">'+esc(pr)+'</textarea>'+
+   '<label>الفصل / الفئة المستهدفة</label><input id="rfC" placeholder="مثال: الثاني أ">'+
+   '<label>الأثر على الطلاب</label><input id="rfA" value="تحسن تفاعل الطلاب وانضباطهم وارتفاع مشاركتهم">'+
+   '<label>التاريخ</label><input id="rfD" value="'+esc(hDate())+'">'+
+   '<button class="btn" id="rfGo" style="margin-top:10px">✨ أنشئ التقرير وأضفه للبند</button><button class="btn ghost" data-ui="close" style="margin-top:6px">إغلاق</button><div class="sub" id="rfSt"></div></div>';
+  o.addEventListener("click",function(ev){var t=ev.target,d;if(t===o||t.closest("[data-ui=close]")){o.remove();return;}
+    if((d=t.closest("[data-rff]"))){o.remove();formSheet(d.dataset.rff);return;}
+    if((d=t.closest("[data-rfg]"))){o.remove();TT=d.dataset.rfg;goTab("tl");window.scrollTo(0,0);return;}});
+  document.body.appendChild(o);
+  o.querySelector("#rfGo").onclick=function(){var P=o.querySelector("#rfP").value.split(/\n+/).map(function(x){return x.trim();}).filter(Boolean),C=o.querySelector("#rfC").value.trim(),A=o.querySelector("#rfA").value.trim(),D=o.querySelector("#rfD").value.trim()||hDate();
+    if(!P.length){toast("اكتب إجراءً واحدًا على الأقل");return;}o.querySelector("#rfSt").textContent="جارٍ إنشاء التقرير…";
+    docImg({title:"تقرير تنفيذ: "+name,file:"تقرير — "+name,date:D,rows:[["المعلم",S.meta.name||""],["المادة",S.meta.subj||""]].concat(C?[["الفصل",C]]:[]).concat([["التاريخ",D]]),
+      secs:[{t:"الإجراءات المنفذة",items:P}].concat(A?[{t:"الأثر على الطلاب",items:[A]}]:[]),sign:[[S.meta.name||"المعلم","المعلم"],[S.meta.prin||"مدير المدرسة","مدير المدرسة"]]})
+    .then(function(r){if(!r){o.querySelector("#rfSt").textContent="تعذّر إنشاء التقرير";return;}addEvidence(k,r,P.slice(0,2).join("، ")+(C?" مع "+C:"")+" ("+D+")");o.remove();toast("✓ انضاف التقرير في: "+name);});};}
+
 /* ---------- الشاشة ---------- */
 var TT="forms";
 function renderTools(){var s=$("#tab-tl");if(!s)return;var b=$("#tlBody");if(!b)return;
@@ -2555,6 +2603,7 @@ function renderTools(){var s=$("#tab-tl");if(!s)return;var b=$("#tlBody");if(!b)
     if(t.closest("[data-tl]")){TT="forms";goTab("tl");window.scrollTo(0,0);return;}
     if((d=t.closest("[data-tt]"))){TT=d.dataset.tt;renderTools();return;}
     if((d=t.closest("[data-tf]"))){formSheet(d.dataset.tf);return;}
+    if((d=t.closest("[data-rf]"))){readySheet(d.dataset.rf);return;}
     if((d=t.closest("[data-cms]"))){stuSheet(Number(d.dataset.cms));return;}
     if((d=t.closest("[data-cm]"))){var a=d.dataset.cm;if(a==="rules")showRules();else if(a==="pick")showPick();else if(a==="timer")showTimer();else if(a==="erules")editRules();else if(a==="rep")cmReport();else if(a==="cert")certSheet();
       else if(a==="reset"&&confirm("تصفير نقاط هذا الفصل؟")){TL().beh[CC]={};save();renderTools();}return;}
