@@ -417,7 +417,7 @@ th{color:var(--muted);font-weight:600;font-size:11px}
 /* ================= إعدادات المنتج والتخزين ================= */
 var PRODUCT="SHAWAHID",VERSION="1",SELLER_WA="966533243387";
 /* رقم إصدار البرنامج للمستخدم (غير رقم الترخيص VERSION) */
-var APP_VER="2.6.1";
+var APP_VER="2.7";
 var PUBLIC_KEY={"kty": "EC", "x": "lhhgqnPakrm0Th_UjGXUSFIZUG8Al2ymWhC0-aDv2zI", "y": "aD_FeunDFVqxvxaLmeWBF_83h3hfIDRs9SyOqF9aJ18", "crv": "P-256"};
 var LS_STATE="sh_state_v1",LS_DEV="sh-device",LS_LIC="sh-lic";
 var IS_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
@@ -1785,7 +1785,7 @@ function liveRender(){if(!L)return;var m=L.m,s=STR[L.si]||{n:L.s,s:[]};
   var photos='<div class="lcard"><div class="row"><button class="btn g sm" data-lph>📷 صورة من الحصة</button><span class="sub">'+AR(L.ph.length)+' صور — تُرفق مع الشاهد</span></div><div class="phs">'+
     L.ph.map(function(id){return FILES[id]?'<img src="'+furl(id)+'" alt="">':"";}).join("")+'</div></div>';
   $("#liveIn").innerHTML='<div class="lh"><div><small>'+esc(L.c||"")+(L.lesson?" · "+esc(L.lesson):"")+'</small><h2>'+(SIC[L.s]||"🎯")+' '+esc(L.s)+'</h2></div>'+
-    '<div class="row"><button class="mini" data-lsteps>الخطوات</button><button class="mini" data-live-min>تصغير</button><button class="btn sm" data-live-end>إنهاء وتوثيق ✓</button></div></div>'+
+    '<div class="row"><button class="mini" data-live-back>→ رجوع</button><button class="mini" data-live-reset>↺ من جديد</button><button class="mini" data-lsteps>الخطوات</button><button class="mini" data-live-min>تصغير</button><button class="btn sm" data-live-end>إنهاء وتوثيق ✓</button></div></div>'+
     '<div class="lgrid"><div class="lcol">'+timer+draw+photos+'</div><div class="lcol wide">'+qbox+main+'</div></div>';}
 function tick(){if(!L||!L.tm.run)return;L.tm.left-=1;
   if(L.tm.left<=0){L.tm.left=0;L.tm.run=false;clearInterval(tmT);beep();
@@ -1816,7 +1816,7 @@ function liveEnd(){var it=stItem(L.s),f=findK(it);L.tm.run=false;clearInterval(t
     '<label class="sub">عنوان الدرس</label><input id="leL" value="'+esc(L.lesson)+'">'+
     '<label class="sub" style="margin-top:6px;display:block">يُضاف كشاهد في البند</label><select id="leK">'+itemOptions()+'</select>'+
     '<label class="qbox"><input type="checkbox" id="leR" checked style="width:auto;accent-color:var(--brand)"> أنشئ «تقرير تطبيق استراتيجية» جاهزًا للطباعة (صورة) وأرفقه</label>'+
-    '<div class="row" style="margin-top:10px"><button class="btn" data-le-go>أضفه لملف الأداء ✓</button><button class="mini" data-le-back>رجوع للحصة</button><button class="mini" data-le-skip>إنهاء بدون توثيق</button></div><div class="sub" id="leSt"></div></div>';
+    '<div class="row" style="margin-top:10px"><button class="btn" data-le-go>أضفه لملف الأداء ✓</button><button class="mini" data-le-back>رجوع للحصة</button><button class="mini" data-live-back>↩ إعادة التعبئة</button><button class="mini" data-le-skip>إنهاء بدون توثيق</button></div><div class="sub" id="leSt"></div></div>';
   $("#leK").value=it;}
 function wasfOf(l){return "طبّقت استراتيجية «"+l.s+"»"+(l.lesson?" في درس «"+l.lesson+"»":"")+(l.c?" مع فصل "+l.c:"")+" بتاريخ "+l.date+
   " ("+AR(l.n)+" طالبًا"+(l.g?"، "+AR(l.g)+" مجموعات":"")+(l.qn?"، عدد الأسئلة "+AR(l.qn):"")+")";}
@@ -1928,6 +1928,9 @@ function stReport(l){var W=1240,H=1754,c=document.createElement("canvas");c.widt
     if(t.closest("[data-live-drop]")){S.x.cur=null;save();renderSt();return;}
     if(!L||$("#live").hidden)return;
     if(t.closest("[data-live-min]")){liveClose();return;}
+    if(t.closest("[data-live-back]")){if(!confirm("ترجع لاختيار الاستراتيجية والفصل وتعيد التعبئة؟ الحصة الحالية ما تنحفظ."))return;S.x.cur=null;L=null;save();liveClose();var sb=$("#stBody");if(sb)sb.scrollIntoView({block:"start"});return;}
+    if(t.closest("[data-live-reset]")){if(!confirm("تبدأ الحصة من جديد بنفس الاستراتيجية؟ تتصفر النقاط والأسئلة والسحب."))return;
+      L.qs=[];L.q="";L.ideas=[];L.ex=[0,0,0];L.part={};L.pick=null;L.num=0;L.used=[];L.ph3=0;L.groups.forEach(function(g){g.p=0;});L.tm.run=false;clearInterval(tmT);L.tm.left=L.tm.d;L.t0=Date.now();save();liveRender();return;}
     if(t.closest("[data-live-end]")){L.q=($("#lvQ")||{}).value||L.q;liveEnd();return;}
     if(t.closest("[data-le-back]")){liveRender();return;}
     if(t.closest("[data-le-skip]")){liveCommit(true);return;}
@@ -2425,14 +2428,83 @@ function wsTest(ui){var P=wsS().p[WSP],sb=wsSub(P.g,P.s),u=sb.u[ui],D=WSC[sb.f]|
     function(){docImg({title:"اختبار قصير: "+u.u,file:"اختبار قصير — "+u.u,date:hDate(),rows:[["المادة",P.s],["الصف",P.g],["عدد الأسئلة",AR(Q.length)],["الدرجة",AR(tot)]],secs:[{t:"بنود الاختبار",items:Q.map(function(q){return q.q||"صِل: "+q.p.map(function(z){return z[0];}).join("، ");})}],
       sign:[[S.meta.name||"المعلم","المعلم"],[S.meta.prin||"مدير المدرسة","مدير المدرسة"]]}).then(function(r){if(r){addEvidence(itKey(9,0),r,"طبّقت اختبارًا قصيرًا لوحدة «"+u.u+"» في "+P.s);toast("✓ انضاف كشاهد");}});});}
 
+/* ---------- ملف متابعة الطلاب (إتقان دروس المنهج + الدرجات) ---------- */
+var TK={c:null,g:null,s:null,u:0,l:0,v:"m"};
+var DEF_GR=[{n:"المشاركة والتفاعل",m:10},{n:"الواجبات",m:10},{n:"الاختبارات القصيرة",m:20},{n:"المهام الأدائية",m:10},{n:"الاختبار النهائي",m:50}];
+var QUR_ST=["ممتاز","جيد جدًا","جيد","يحتاج متابعة"],MST=["أتقن","جزئيًا","لم يتقن"];
+function trk(){if(!TL().trk||typeof TL().trk!=="object")TL().trk={};return TL().trk;}
+function tkKey(){return TK.c+"|"+TK.g+"|"+TK.s;}
+function tkRec(){var t=trk(),k=tkKey();if(!t[k])t[k]={m:{},gr:{},cols:null};return t[k];}
+function tkCols(){var r=tkRec();return r.cols&&r.cols.length?r.cols:DEF_GR;}
+function isQur(){return /القرآن/.test(TK.s||"");}
+function isQU(u){return /^سور /.test(u.u)||/القرآن/.test(u.grp||"")||/القرآن/.test(u.u);}
+function tkIk(U,l){return (U.grp?U.grp+"·":"")+U.u+"|"+l;}
+function tkSubs(G){var out=[];G.s.forEach(function(x){var q=x.u.filter(isQU),r=x.u.filter(function(u){return !isQU(u);});
+  if(q.length&&r.length){out.push({s:x.s,u:r});var gs={};q.forEach(function(u){var k=u.grp&&u.grp!==x.s?u.grp:"القرآن الكريم";(gs[k]=gs[k]||[]).push(u);});Object.keys(gs).forEach(function(k){out.push({s:k,u:gs[k]});});}
+  else out.push({s:x.s,u:x.u});});return out;}
+function tkView(){
+  if(!WSI){wsIdx().then(function(){renderTools();});return '<div class="card sub">جارٍ تحميل المنهج…</div>';}
+  var C=clsList();if(!C.length)return '<div class="card sub">أضف فصولك وأسماء طلابك أولًا من «الطلاب» في ملفك، ثم ارجع هنا.</div>';
+  if(!TK.c||!C.some(function(c){return c.id===TK.c;}))TK.c=C[0].id;
+  var W=wsS();if(!TK.g){TK.g=(W.p[0]&&W.p[0].g)||WSI.g[0].g;}
+  var G0=WSI.g.filter(function(x){return x.g===TK.g;})[0]||WSI.g[0],G={s:tkSubs(G0)};if(!TK.s||!G.s.some(function(x){return x.s===TK.s;})){var pref=G.s.filter(function(x){return /لغتي/.test(x.s);})[0];TK.s=(pref||G.s[0]).s;}
+  var sb=G.s.filter(function(x){return x.s===TK.s;})[0],cls=C.filter(function(c){return c.id===TK.c;})[0],rec=tkRec();
+  var h='<div class="sub" style="margin:6px 2px 10px">تابع كل طالب درسًا درسًا حسب المنهج (أو سورة سورة في القرآن)، وسجّل درجاته، ويطلع لك سجل جاهز للطباعة ويتحفظ كشاهد.</div>'+
+   '<div class="card"><label>الفصل</label><select id="tkC">'+C.map(function(c){return '<option value="'+c.id+'"'+(c.id===TK.c?' selected':'')+'>'+esc(c.n)+' ('+AR(c.st.length)+')</option>';}).join("")+'</select>'+
+   '<label>الصف</label><select id="tkG">'+WSI.g.map(function(x){return '<option'+(x.g===TK.g?' selected':'')+'>'+esc(x.g)+'</option>';}).join("")+'</select>'+
+   '<label>المادة</label><select id="tkS">'+G.s.map(function(x){return '<option'+(x.s===TK.s?' selected':'')+'>'+esc(x.s)+'</option>';}).join("")+'</select>'+
+   '<div class="tltabs" style="margin-top:10px"><button class="'+(TK.v==="m"?"on":"")+'" data-tkv="m">✅ متابعة الدروس</button><button class="'+(TK.v==="g"?"on":"")+'" data-tkv="g">🔢 الدرجات</button><button class="'+(TK.v==="r"?"on":"")+'" data-tkv="r">📄 السجل</button></div></div>';
+  if(TK.v==="m"){if(TK.u>=sb.u.length)TK.u=0;var U=sb.u[TK.u];if(TK.l>=U.l.length)TK.l=0;var L=U.l[TK.l],ik=tkIk(U,L),mm=rec.m[ik]||{},opt=isQur()?QUR_ST:MST;
+    h+='<div class="card"><label>'+(isQur()?"المقرر":"الوحدة")+'</label><select id="tkU">'+sb.u.map(function(u,i){return '<option value="'+i+'"'+(i===TK.u?' selected':'')+'>'+esc((u.grp?u.grp+" · ":"")+u.u)+'</option>';}).join("")+'</select>'+
+      '<label>'+(isQur()?"السورة":"الدرس")+'</label><select id="tkL">'+U.l.map(function(l,i){var done=rec.m[tkIk(U,l)]&&Object.keys(rec.m[tkIk(U,l)]).length;return '<option value="'+i+'"'+(i===TK.l?' selected':'')+'>'+(done?"✓ ":"")+esc(l)+'</option>';}).join("")+'</select>'+
+      '<div class="dact" style="display:flex;gap:6px;margin-top:8px"><button class="btn ghost" data-tka="all0">الكل '+opt[0]+'</button><button class="btn ghost" data-tka="clr">مسح</button></div>'+
+      cls.st.map(function(n,i){var v=mm[n];return '<div style="display:flex;align-items:center;gap:6px;border-top:1px solid var(--line);padding:7px 0"><b style="flex:1;font-size:13.5px">'+esc(n)+'</b>'+
+        opt.map(function(o,j){return '<button class="chip'+(v===j?(j===0?' pos':j===opt.length-1?' neg':' on'):'')+'" style="padding:4px 9px;font-size:12px'+(v===j?';font-weight:700':'')+'" data-tkm="'+i+'.'+j+'">'+o+'</button>';}).join("")+'</div>';}).join("")+'</div>';}
+  else if(TK.v==="g"){var cols=tkCols(),tot=cols.reduce(function(a,c){return a+c.m;},0);
+    h+='<div class="card"><div class="sub">التوزيع الحالي (المجموع '+AR(tot)+'): '+cols.map(function(c){return esc(c.n)+" "+AR(c.m);}).join(" · ")+'</div><button class="btn ghost" style="margin:8px 0" data-tka="cols">تعديل توزيع الدرجات</button>'+
+      '<div style="overflow-x:auto"><table style="border-collapse:collapse;font-size:12.5px;min-width:100%"><tr><th style="text-align:right;padding:4px">الطالب</th>'+cols.map(function(c){return '<th style="padding:4px">'+esc(c.n)+'<br><small>/'+AR(c.m)+'</small></th>';}).join("")+'<th>المجموع</th></tr>'+
+      cls.st.map(function(n,i){var g=rec.gr[n]||{},s=0;cols.forEach(function(c){var v=num(g[c.n]);if(!isNaN(v))s+=v;});
+        return '<tr><td style="padding:4px;white-space:nowrap">'+esc(n)+'</td>'+cols.map(function(c){return '<td><input data-tkg="'+i+'|'+esc(c.n)+'" value="'+(g[c.n]!=null?esc(g[c.n]):"")+'" inputmode="decimal" style="width:52px!important;padding:5px!important;text-align:center"></td>';}).join("")+'<td style="text-align:center;font-weight:700" id="tkT'+i+'">'+AR(Math.round(s*10)/10)+'</td></tr>';}).join("")+'</table></div></div>';}
+  else{var st=tkStats(sb,cls,rec);
+    h+='<div class="card"><b>ملخص '+esc(cls.n)+' — '+esc(TK.s)+'</b><div class="sub" style="margin-top:6px">دروس متابَعة: '+AR(st.done)+' من '+AR(st.all)+' · متوسط الإتقان '+AR(st.avg)+'٪ · متوسط الدرجات '+AR(st.gavg)+' من '+AR(st.gmax)+'</div>'+
+      st.rows.map(function(r){return '<div style="display:flex;gap:8px;border-top:1px solid var(--line);padding:6px 0;font-size:13px"><b style="flex:1">'+esc(r.n)+'</b><span>إتقان '+(r.p==null?"—":AR(r.p)+"٪")+'</span><span>الدرجة '+AR(r.g)+'</span></div>';}).join("")+
+      '<div class="dact" style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><button class="btn" data-tka="print">🖨️ سجل المتابعة للطباعة</button><button class="btn ghost" data-tka="ev">📎 أضف كشاهد</button>'+(st.weak.length?'<button class="btn ghost" data-tka="notify">📉 إشعارات لأولياء أمور ('+AR(st.weak.length)+')</button>':'')+'</div></div>';}
+  return h;}
+function tkStats(sb,cls,rec){var cols=tkCols(),gmax=cols.reduce(function(a,c){return a+c.m;},0),items=[];sb.u.forEach(function(u){u.l.forEach(function(l){items.push(tkIk(u,l));});});
+  var done=items.filter(function(k){return rec.m[k]&&Object.keys(rec.m[k]).length;}),nOpt=isQur()?QUR_ST.length:MST.length;
+  var rows=cls.st.map(function(n){var sc=[],w=[];done.forEach(function(k){var v=rec.m[k][n];if(v!=null){sc.push(1-v/(nOpt-1));if(v>=nOpt-1)w.push(k.split("|")[1]);}});
+    var g=rec.gr[n]||{},s=0;cols.forEach(function(c){var v=num(g[c.n]);if(!isNaN(v))s+=v;});return {n:n,p:sc.length?Math.round(sc.reduce(function(a,b){return a+b;},0)/sc.length*100):null,g:Math.round(s*10)/10,w:w};});
+  var ps=rows.filter(function(r){return r.p!=null;});
+  return {all:items.length,done:done.length,rows:rows,gmax:gmax,avg:ps.length?Math.round(ps.reduce(function(a,r){return a+r.p;},0)/ps.length):0,gavg:rows.length?Math.round(rows.reduce(function(a,r){return a+r.g;},0)/rows.length*10)/10:0,
+    weak:rows.filter(function(r){return r.p!=null&&r.p<50;}),doneKeys:done};}
+function tkCur(){var G={s:tkSubs(WSI.g.filter(function(x){return x.g===TK.g;})[0])},sb=G.s.filter(function(x){return x.s===TK.s;})[0],cls=clsList().filter(function(c){return c.id===TK.c;})[0];return {sb:sb,cls:cls,rec:tkRec()};}
+function tkPrint(){var o=tkCur(),st=tkStats(o.sb,o.cls,o.rec),cols=tkCols(),P={s:TK.s,g:TK.g},keys=st.doneKeys.slice(-12),qur=isQur(),short=qur?["م","ج ج","ج","ي"]:["✓","◐","✗"];
+  wsShow(function(){return wsHead("سجل متابعة الطلاب",o.cls.n,P).replace(/<div class="nm">[\s\S]*?<\/div>/,'<div class="nm"><span>المعلم: '+esc(S.meta.name||"")+'</span><span>عدد الطلاب: '+AR(o.cls.st.length)+'</span><span>متوسط الإتقان: '+AR(st.avg)+'٪</span></div>')+
+    '<h2>الدرجات</h2><table class="mt" style="width:100%;font-size:12.5px"><tr><td><b>م</b></td><td><b>الطالب</b></td>'+cols.map(function(c){return '<td style="text-align:center"><b>'+esc(c.n)+'</b><br>'+AR(c.m)+'</td>';}).join("")+'<td style="text-align:center"><b>المجموع</b><br>'+AR(st.gmax)+'</td><td style="text-align:center"><b>الإتقان</b></td></tr>'+
+     o.cls.st.map(function(n,i){var g=o.rec.gr[n]||{},r=st.rows[i];return '<tr><td>'+AR(i+1)+'</td><td>'+esc(n)+'</td>'+cols.map(function(c){return '<td style="text-align:center">'+(g[c.n]!=null&&g[c.n]!==""?AR(g[c.n]):"")+'</td>';}).join("")+'<td style="text-align:center"><b>'+AR(r.g)+'</b></td><td style="text-align:center">'+(r.p==null?"":AR(r.p)+"٪")+'</td></tr>';}).join("")+'</table>'+
+    (keys.length?'<h2>متابعة '+(qur?"الحفظ":"الدروس")+' (آخر '+AR(keys.length)+')</h2><div style="font-size:12px;margin-bottom:4px">'+(qur?"م: ممتاز · ج ج: جيد جدًا · ج: جيد · ي: يحتاج متابعة":"✓ أتقن · ◐ جزئيًا · ✗ لم يتقن")+'</div><table class="mt" style="width:100%;font-size:11.5px"><tr><td><b>الطالب</b></td>'+keys.map(function(k){return '<td style="text-align:center;writing-mode:vertical-rl;transform:rotate(180deg);height:110px;padding:2px">'+esc(k.split("|")[1])+'</td>';}).join("")+'</tr>'+
+      o.cls.st.map(function(n){return '<tr><td style="white-space:nowrap">'+esc(n)+'</td>'+keys.map(function(k){var v=o.rec.m[k][n];return '<td style="text-align:center">'+(v==null?"":short[v])+'</td>';}).join("")+'</tr>';}).join("")+'</table>':'')+
+    '<div class="ft" style="display:flex;justify-content:space-around"><span>المعلم: '+esc(S.meta.name||"")+'</span><span>مدير المدرسة: '+esc(S.meta.prin||"")+'</span></div>';},o.cls.n,tkEv);}
+function tkEv(){var o=tkCur(),st=tkStats(o.sb,o.cls,o.rec);
+  docImg({title:"سجل متابعة الطلاب — "+TK.s,file:"سجل متابعة "+TK.s+" — "+o.cls.n,date:hDate(),rows:[["الفصل",o.cls.n],["المادة",TK.s],["الصف",TK.g],["عدد الطلاب",AR(o.cls.st.length)],["متوسط الإتقان",AR(st.avg)+"٪"],["متوسط الدرجات",AR(st.gavg)+" / "+AR(st.gmax)]],
+    secs:[{t:"الطلاب",tbl:[["م","الطالب","الإتقان","الدرجة"]].concat(st.rows.slice(0,28).map(function(r,i){return [AR(i+1),r.n,r.p==null?"—":AR(r.p)+"٪",AR(r.g)];}))}],
+    sign:[[S.meta.name||"المعلم","المعلم"],[S.meta.prin||"مدير المدرسة","مدير المدرسة"]]}).then(function(r){if(r){addEvidence(itKey(9,0),r,"تابعت مستوى طلاب "+o.cls.n+" في "+TK.s+" درسًا درسًا وفق المنهج (متوسط الإتقان "+AR(st.avg)+"٪)");toast("✓ انضاف السجل كشاهد في: "+itName(itKey(9,0)));}});}
+function tkNotify(){var o=tkCur(),st=tkStats(o.sb,o.cls,o.rec);
+  st.weak.slice(0,30).reduce(function(pr,r){return pr.then(function(){return docImg(lvlDoc(r.n,o.cls.n,true,r.w.slice(0,6),r.p,hDate())).then(function(x){if(x)addEvidence(itKey(2,1),x,null);});});},Promise.resolve())
+   .then(function(){addEvidence(itKey(2,1),null,"أرسلت إشعارات مستوى لأولياء أمور "+st.weak.length+" طالب في "+TK.s+" بناءً على متابعة الدروس");toast("✓ تجهزت "+AR(st.weak.length)+" إشعارات وانحفظت في ملفك",null,5000);});}
+function tkColsEdit(){var o=document.createElement("div");o.className="shv";o.innerHTML='<div class="sheet" style="padding:16px"><h3 style="margin:0 0 6px">توزيع الدرجات</h3><div class="sub">اكتب كل بند في سطر بالشكل: اسم البند - الدرجة. عدّله حسب دليل التقويم المعتمد في مدرستك.</div><textarea id="tkCl" rows="7">'+tkCols().map(function(c){return c.n+" - "+c.m;}).join("\n")+'</textarea><button class="btn" id="tkCs" style="margin-top:10px">حفظ</button><button class="btn ghost" id="tkCx" style="margin-top:6px">إلغاء</button></div>';
+  document.body.appendChild(o);o.querySelector("#tkCx").onclick=function(){o.remove();};
+  o.querySelector("#tkCs").onclick=function(){var cols=o.querySelector("#tkCl").value.split(/\n+/).map(function(l){var m=l.split(/\s+-\s+|\s*[:：]\s*/);var v=num(m[1]);return m[0].trim()&&!isNaN(v)?{n:m[0].trim(),m:v}:null;}).filter(Boolean);
+    if(!cols.length){toast("اكتب بندًا واحدًا على الأقل");return;}tkRec().cols=cols;save();o.remove();renderTools();};}
+
 /* ---------- الشاشة ---------- */
 var TT="forms";
 function renderTools(){var s=$("#tab-tl");if(!s)return;var b=$("#tlBody");if(!b)return;
   var tab=function(k,l){return '<button class="'+(TT===k?"on":"")+'" data-tt="'+k+'">'+l+'</button>';};
-  b.innerHTML='<div class="tltabs">'+tab("forms","📝 المحاضر والنماذج")+tab("cm","🧑‍🏫 الإدارة الصفية")+tab("res","📊 تحليل النتائج والخطط")+tab("ws","📚 أوراق العمل")+'</div>'+
+  b.innerHTML='<div class="tltabs">'+tab("forms","📝 المحاضر والنماذج")+tab("cm","🧑‍🏫 الإدارة الصفية")+tab("res","📊 تحليل النتائج والخطط")+tab("ws","📚 أوراق العمل")+tab("tk","📋 متابعة الطلاب")+'</div>'+
    (TT==="forms"?'<div class="sub" style="margin:6px 2px 10px">اكتب أسماء المعلمين وتخصصاتهم مرة وحدة، ويطلع النموذج كامل بالمرئيات والتوصيات والتوقيعات، وينضاف شاهد تلقائيًا.</div><div class="mlist">'+
      Object.keys(FORMS).map(function(k){var f=FORMS[k],it=KK(Number(f.k))||f.k,has=S.it[it]&&(S.it[it].fl||[]).length;return '<button class="mrow" data-tf="'+k+'"><span>'+f.ic+'</span><div><b>'+f.t+(has?' <small style="color:var(--brand)">✓ موثّق</small>':'')+'</b><small>'+f.d+' · '+esc(itName(it))+'</small></div><span class="chv">‹</span></button>';}).join("")+'</div>'
-    :TT==="cm"?cmView():TT==="ws"?wsView():resView());
+    :TT==="cm"?cmView():TT==="ws"?wsView():TT==="tk"?tkView():resView());
   if(TT==="res")rsGrid();}
 (function(){
   var css=document.createElement("style");css.textContent=[
@@ -2467,8 +2539,17 @@ function renderTools(){var s=$("#tab-tl");if(!s)return;var b=$("#tlBody");if(!b)
     if((d=t.closest("[data-wsa]"))){var W=wsS();if(d.dataset.wsa==="add"){var g=$("#wsG").value,sb=$("#wsSb").value;if(!sb)return;if(!W.p.some(function(p){return p.g===g&&p.s===sb;}))W.p.push({g:g,s:sb});WSP=W.p.findIndex(function(p){return p.g===g&&p.s===sb;});}
       else if(WSP!=null){W.p.splice(WSP,1);WSP=W.p.length?0:null;}save();renderTools();return;}
     if((d=t.closest("[data-wsl]"))){var z=d.dataset.wsl.split(".");wsLesson(Number(z[0]),Number(z[1]),z[2]);return;}
-    if((d=t.closest("[data-wst]"))){wsTest(Number(d.dataset.wst));return;}});
-  document.addEventListener("change",function(ev){if(ev.target.id==="cmC"){CC=ev.target.value;renderTools();}if(ev.target.id==="rsC")rsGrid();if(ev.target.id==="wsG")wsFillSubs();if(ev.target.id==="wsSch"){wsS().sch=ev.target.value.trim();save();}});
+    if((d=t.closest("[data-wst]"))){wsTest(Number(d.dataset.wst));return;}
+    if((d=t.closest("[data-tkv]"))){TK.v=d.dataset.tkv;renderTools();return;}
+    if((d=t.closest("[data-tkm]"))){var z=d.dataset.tkm.split("."),o2=tkCur(),U=o2.sb.u[TK.u],ik=tkIk(U,U.l[TK.l]),n=o2.cls.st[Number(z[0])],v=Number(z[1]);o2.rec.m[ik]=o2.rec.m[ik]||{};if(o2.rec.m[ik][n]===v)delete o2.rec.m[ik][n];else o2.rec.m[ik][n]=v;save();var y=window.scrollY;renderTools();window.scrollTo(0,y);return;}
+    if((d=t.closest("[data-tka]"))){var a2=d.dataset.tka,o3=tkCur();if(a2==="all0"||a2==="clr"){var U2=o3.sb.u[TK.u],ik2=tkIk(U2,U2.l[TK.l]);if(a2==="clr")delete o3.rec.m[ik2];else{o3.rec.m[ik2]={};o3.cls.st.forEach(function(n){o3.rec.m[ik2][n]=0;});}save();renderTools();}
+      else if(a2==="cols")tkColsEdit();else if(a2==="print")tkPrint();else if(a2==="ev")tkEv();else if(a2==="notify")tkNotify();return;}});
+  document.addEventListener("change",function(ev){if(ev.target.id==="cmC"){CC=ev.target.value;renderTools();}if(ev.target.id==="rsC")rsGrid();if(ev.target.id==="wsG")wsFillSubs();
+    if(ev.target.id==="tkC"){TK.c=ev.target.value;renderTools();}if(ev.target.id==="tkG"){TK.g=ev.target.value;TK.s=null;TK.u=0;TK.l=0;renderTools();}if(ev.target.id==="tkS"){TK.s=ev.target.value;TK.u=0;TK.l=0;renderTools();}
+    if(ev.target.id==="tkU"){TK.u=Number(ev.target.value);TK.l=0;renderTools();}if(ev.target.id==="tkL"){TK.l=Number(ev.target.value);renderTools();}
+    if(ev.target.dataset&&ev.target.dataset.tkg){var zz=ev.target.dataset.tkg.split("|"),oo=tkCur(),nn=oo.cls.st[Number(zz[0])],vv=ev.target.value.trim(),col=tkCols().filter(function(c){return c.n===zz[1];})[0],nv=num(vv);
+      if(vv!==""&&(isNaN(nv)||nv<0||(col&&nv>col.m))){toast("الدرجة لازم تكون بين ٠ و"+AR(col?col.m:"")); ev.target.value=(oo.rec.gr[nn]||{})[zz[1]]||"";return;}
+      oo.rec.gr[nn]=oo.rec.gr[nn]||{};if(vv==="")delete oo.rec.gr[nn][zz[1]];else oo.rec.gr[nn][zz[1]]=vv;save();var s2=0;tkCols().forEach(function(c){var q=num(oo.rec.gr[nn][c.n]);if(!isNaN(q))s2+=q;});var td=document.getElementById("tkT"+zz[0]);if(td)td.textContent=AR(Math.round(s2*10)/10);}if(ev.target.id==="wsSch"){wsS().sch=ev.target.value.trim();save();}});
 })();
 window.TLx={formSheet:formSheet,renderTools:renderTools};
 })();
