@@ -417,7 +417,7 @@ th{color:var(--muted);font-weight:600;font-size:11px}
 /* ================= إعدادات المنتج والتخزين ================= */
 var PRODUCT="SHAWAHID",VERSION="1",SELLER_WA="966533243387";
 /* رقم إصدار البرنامج للمستخدم (غير رقم الترخيص VERSION) */
-var APP_VER="2.9.1";
+var APP_VER="2.9.2";
 var PUBLIC_KEY={"kty": "EC", "x": "lhhgqnPakrm0Th_UjGXUSFIZUG8Al2ymWhC0-aDv2zI", "y": "aD_FeunDFVqxvxaLmeWBF_83h3hfIDRs9SyOqF9aJ18", "crv": "P-256"};
 var LS_STATE="sh_state_v1",LS_DEV="sh-device",LS_LIC="sh-lic";
 var IS_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
@@ -2448,12 +2448,13 @@ function wsLesson(ui,li,kind){var P=wsS().p[WSP],sb=wsSub(P.g,P.s),u=sb.u[ui],l=
   var nm={w:"ورقة عمل",r:"نشاط علاجي",e:"نشاط إثرائي"}[kind];
   var html=function(key){var h=wsHead(nm,l,P)+'<div class="obj"><b>'+(kind==="e"?"أنطلق أبعد":"أهداف الدرس")+':</b> '+d.o.map(esc).join(" — ")+'</div>';
     if(kind==="w")h+=wsQs(d.q,key,ui*31+li);
+    else if(d.rq){h+=wsQs(kind==="r"?d.rq:d.eq,key,ui*31+li+(kind==="r"?7:13));}
     else{var tasks=kind==="r"?d.r:d.e;h+='<h2>'+(kind==="r"?"أتدرّب خطوة خطوة":"تحدَّ نفسك")+'</h2>'+tasks.map(function(t,i){return '<div class="q">'+AR(i+1)+'. '+qT(t)+'</div><div class="ln"></div><div class="ln"></div>';}).join("");
       if(kind==="r")h+=wsQs(d.q.filter(function(q){return q.t==="tf"||q.t==="match";}),key,ui*31+li);}
     return h+'<div class="ft">'+(kind==="r"?"أحسنت! كل خطوة تقربك من الإتقان 🌟":kind==="e"?"مبدع! شارك زملاءك بما توصلت إليه ✨":"المعلم: "+esc(S.meta.name||"")+"   •   التقدير: ☆ ☆ ☆")+'</div>';};
   var evk={w:[5,3],r:[4,2],e:[4,3]}[kind];
   wsShow(html,l,function(){docImg({title:nm+": "+l,file:nm+" — "+l,date:hDate(),rows:[["المادة",P.s],["الصف",P.g],["الوحدة",u.u],["المعلم",S.meta.name||""]],
-      secs:[{t:"الأهداف",items:d.o},{t:kind==="w"?"أسئلة الورقة":"الأنشطة",items:kind==="w"?d.q.map(function(q){return q.q||(q.p?"صِل: "+q.p.map(function(z){return z[0];}).join("، "):"");}):(kind==="r"?d.r:d.e)}],
+      secs:[{t:"الأهداف",items:d.o},{t:kind==="w"?"أسئلة الورقة":"الأنشطة",items:(kind==="w"?d.q:d.rq?(kind==="r"?d.rq:d.eq):null)?(kind==="w"?d.q:kind==="r"?d.rq:d.eq).map(function(q){return q.q||(q.p?"صِل: "+q.p.map(function(z){return z[0];}).join("، "):"");}):(kind==="r"?d.r:d.e)}],
       sign:[[S.meta.name||"المعلم","المعلم"],[S.meta.prin||"مدير المدرسة","مدير المدرسة"]]}).then(function(r){if(r){addEvidence(itKey(evk[0],evk[1]),r,"طبّقت "+nm+" لدرس «"+l+"» في "+P.s);toast("✓ انضافت كشاهد في: "+itName(itKey(evk[0],evk[1])));}});});}
 function wsTest(ui){var P=wsS().p[WSP],sb=wsSub(P.g,P.s),u=sb.u[ui],D=WSC[sb.f]||{},all=[];u.l.forEach(function(l){var d=D[u.u+"|"+l];if(d)all=all.concat(d.q);});
   var mc=seedShuf(all.filter(function(q){return q.t==="mc";}),ui+3).slice(0,8),tf=seedShuf(all.filter(function(q){return q.t==="tf";}),ui+5).slice(0,6),fl=seedShuf(all.filter(function(q){return q.t==="fill"&&!/مفتوحة/.test(q.a);}),ui+9).slice(0,4),mt=all.filter(function(q){return q.t==="match";}).slice(0,1),op=all.filter(function(q){return q.t==="open";}).slice(0,1);
