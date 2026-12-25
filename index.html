@@ -417,7 +417,7 @@ th{color:var(--muted);font-weight:600;font-size:11px}
 /* ================= إعدادات المنتج والتخزين ================= */
 var PRODUCT="SHAWAHID",VERSION="1",SELLER_WA="966533243387";
 /* رقم إصدار البرنامج للمستخدم (غير رقم الترخيص VERSION) */
-var APP_VER="2.8.1";
+var APP_VER="2.8.2";
 var PUBLIC_KEY={"kty": "EC", "x": "lhhgqnPakrm0Th_UjGXUSFIZUG8Al2ymWhC0-aDv2zI", "y": "aD_FeunDFVqxvxaLmeWBF_83h3hfIDRs9SyOqF9aJ18", "crv": "P-256"};
 var LS_STATE="sh_state_v1",LS_DEV="sh-device",LS_LIC="sh-lic";
 var IS_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
@@ -600,7 +600,7 @@ function bnd(e,i){
       return '<button type="button" data-v="'+n+'" aria-pressed="'+(v===n)+'">'+AR(n)+'</button>';}).join("")+'</div>'+
     '<div class="bd"><textarea data-d="'+k+'" placeholder="الوصف / الشاهد — ماذا نفّذت بالضبط، ومتى، وما المرفق؟">'+esc(o.d)+'</textarea>'+
     '<div class="hintline"><span>'+(v?LBL[v]:"بلا تقدير")+'</span>'+
-    '<span style="display:flex;gap:10px"><button class="wand" data-rf="'+k+'">📝 نموذج جاهز</button><button class="wand" data-w="'+k+'">✦ صُغ الشاهد</button></span></div>'+
+    '<div class="wands" style="display:flex;gap:14px"><button class="wand" data-rf="'+k+'">📝 نموذج جاهز</button><button class="wand" data-w="'+k+'">✦ صُغ الشاهد</button></div></div>'+
     '<div class="files">'+(o.fl||[]).map(function(f,j){
       return '<span class="fchip">'+fileLink(f)+
       '<button data-fdel="'+k+'|'+j+'" title="إزالة">×</button></span>';}).join("")+
