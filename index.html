@@ -418,7 +418,7 @@ th{color:var(--muted);font-weight:600;font-size:11px}
 /* ================= إعدادات المنتج والتخزين ================= */
 var PRODUCT="SHAWAHID",VERSION="1",SELLER_WA="966533243387";
 /* رقم إصدار البرنامج للمستخدم (غير رقم الترخيص VERSION) */
-var APP_VER="3.3";
+var APP_VER="3.4";
 var PUBLIC_KEY={"kty": "EC", "x": "lhhgqnPakrm0Th_UjGXUSFIZUG8Al2ymWhC0-aDv2zI", "y": "aD_FeunDFVqxvxaLmeWBF_83h3hfIDRs9SyOqF9aJ18", "crv": "P-256"};
 var LS_STATE="sh_state_v1",LS_DEV="sh-device",LS_LIC="sh-lic";
 var ROLE=(function(){try{return localStorage.getItem("sh_role")||"";}catch(e){return "";}})();if(ROLE==="wakeel"||ROLE==="mudir")LS_STATE+="-"+ROLE;else ROLE="";var IDB_STATE=ROLE?"state-"+ROLE:"state";
@@ -3252,6 +3252,81 @@ window.TLx={formSheet:formSheet,renderTools:renderTools,docImg:docImg,addEvidenc
   document.querySelectorAll(".sub,.foot").forEach(function(x){if(x.childNodes.length)x.childNodes.forEach(function(nd){if(nd.nodeType===3&&/١١ عنصرًا/.test(nd.nodeValue))nd.nodeValue=nd.nodeValue.replace("١١ عنصرًا",AR(EL.length)+" عنصرًا");});});
   var _rd=renderDash;renderDash=function(){_rd.apply(this,arguments);var sm=document.querySelector("#dashBody .hero .htx small");if(sm&&sm.textContent.indexOf(ROLES[ROLE].t)<0)sm.textContent="ملف "+ROLES[ROLE].t+" · "+sm.textContent;};
   try{renderDash();}catch(e){}
+})();
+
+/* v3.4: جلب أعمال المدير/الوكيل من منصة المدير برمز الربط — تقارير شواهد تلقائية في بنودها، وإعادة الجلب تستبدل التقارير السابقة فقط */
+(function(){
+  var API=(location.hostname==="localhost"&&window.MDR_API?window.MDR_API:"https://mudeer-api.khuf-school.workers.dev/api")+"/pf/";
+  var hk=(location.hash.match(/mdrpf=([0-9a-f]{24})/)||[])[1];
+  function whenApp(fn){var n=0,t=setInterval(function(){var a=document.querySelector("#app");if(a&&!a.hidden){clearInterval(t);fn();}else if(++n>120)clearInterval(t);},500);}
+  if(hk){try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}
+    try{sessionStorage.setItem("sh_mpfk",hk);}catch(e){}}
+  if(!hk){try{hk=sessionStorage.getItem("sh_mpfk")||"";}catch(e){}}
+  if(!ROLE){if(hk)whenApp(function(){toast("اختر وظيفتك (وكيل أو مدير) عشان نجلب أعمالك من منصة المدير");pickRole();});return;}
+  var LBL={plan:"بنود الخطة",records:"محاضر وخطابات",tasks:"مهام منجزة ومتابعة",bcasts:"إعلانات ورسائل لأولياء الأمور",parents:"أولياء أمور مسجلون في المنصة",committees:"لجان الاختبارات",exams:"اختبارات منظمة",
+    visits:"زيارات صفية",notices:"مساءلات وتنبيهات",absences:"غياب وتأخر المعلمين المتابَع",subs:"حصص انتظار موزعة",leaves:"إجازات واستئذانات",incidents:"مخالفات سلوكية عولجت",merits:"سلوك إيجابي مرصود",
+    absproc:"إجراءات غياب الطلاب",hdcases:"حالات حضوري المتابعة",attendance:"أيام رصد حضور الطلاب",duty:"جداول المناوبة والإشراف",dutylog:"متابعات المناوبة",attmark:"رصد حضور الطابور",
+    selfev:"التقويم الذاتي",mdrsti:"متابعات منصة مدرستي",tevid:"شواهد المعلمين المرفوعة",rwork:"ملفات المهام الوظيفية للمعلمين","plan:initiative":"المبادرات","plan:program":"البرامج والخطط","plan:fu":"متابعات تنفيذ الخطة"};
+  var MAP=[
+    ["5.0",["plan:initiative"],"المبادرات النوعية في المدرسة","دعمت المبادرات النوعية في المدرسة وتابعت تنفيذها (موثقة في منصة المدير)"],
+    ["14.0",["plan:program"],"برامج الخطة التشغيلية للمدرسة","أعددت برامج الخطة التشغيلية للمدرسة في منصة المدير"],
+    ["15.0",["plan:fu"],"متابعة تنفيذ الخطة التشغيلية","تابعت تنفيذ برامج الخطة التشغيلية ورصدت التنفيذ أولًا بأول"],
+    ["1.5",["tasks"],"المهام والتكليفات","أنجزت المهام والتكليفات وتابعتها في منصة المدير"],
+    ["3.0",["bcasts","parents"],"التواصل مع أولياء الأمور","فعّلت قنوات التواصل مع أولياء الأمور عبر منصة المدير"],
+    ["4.1",["absences","subs","leaves"],"إدارة غياب المعلمين وحصص الانتظار","أدرت غياب المعلمين ووزعت حصص الانتظار لاستمرار انسيابية العمل"],
+    ["6.0",["incidents"],"تطبيق قواعد السلوك والمواظبة","طبقت قواعد السلوك والمواظبة ووثقت الإجراءات المتخذة"],
+    ["6.1",["absproc","hdcases","attendance"],"متابعة حضور الطلاب وغيابهم","تابعت حضور الطلاب وغيابهم واتخذت الإجراءات النظامية"],
+    ["9.0",["notices"],"متابعة انضباط المنسوبين","راجعت أداء المنسوبين وانضباطهم ووثقت الإجراءات"],
+    ["9.3",["rwork"],"متابعة المهام الوظيفية للمعلمين","تابعت تنفيذ المهام الوظيفية للمعلمين وقدمت الملاحظات"],
+    ["10.4",["tevid"],"متابعة ملفات إنجاز المعلمين","تابعت شواهد وملفات إنجاز المعلمين المرفوعة"],
+    ["11.1",["visits"],"الزيارات الصفية","نفذت زيارات صفية لملاحظة أداء المعلمين وتقويمه"],
+    ["13.0",["selfev"],"التقويم الذاتي للمدرسة","شاركت في التقويم الذاتي للمدرسة وخطة التحسين"],
+    ["14.1",["duty"],"خطط الإشراف اليومي والمناوبة","أعددت جداول الإشراف اليومي والمناوبة"],
+    ["14.2",["committees","exams"],"خطة الاختبارات ولجانها","نظمت الاختبارات ولجانها في منصة المدير"],
+    ["15.1",["dutylog","attmark"],"متابعة تنفيذ المناوبة والطابور","تابعت تنفيذ المناوبة وحضور الطابور يوميًا"],
+    ["15.2",["records"],"المحاضر والتقارير","وثقت الاجتماعات والمحاضر والخطابات في منصة المدير"],
+    ["17.0",["mdrsti"],"متابعة تفعيل منصة مدرستي","تابعت تفعيل منصة مدرستي ورصدت مؤشراتها"],
+    ["18.2",["merits"],"رصد السلوك الإيجابي","رصدت السلوك الإيجابي للطلاب وعززته"]];
+  var MN=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+  function colOf(d,c){var P=d.cols.plan||{n:0,m:{},t:[]};
+    if(c==="plan:fu")return {n:P.fu||0,m:{},t:(P.t||[]).filter(function(x){return x.f;}).map(function(x){return {t:x.t,d:x.d,c:x.f};})};
+    if(c.indexOf("plan:")===0){var ini=c==="plan:initiative",t=(P.t||[]).filter(function(x){return (x.k==="initiative")===ini;}),m={},n=0;t.forEach(function(x){var k=x.d.slice(0,7);m[k]=(m[k]||0)+(x.c||1);n+=x.c||1;});return {n:n,m:m,t:t};}
+    return d.cols[c]||{n:0,m:{},t:[]};}
+  function report(d,mp){var cs=mp[1].map(function(c){return [c,colOf(d,c)];}),tot=cs.reduce(function(a,x){return a+x[1].n;},0);if(!tot)return null;
+    var mm={};cs.forEach(function(x){Object.keys(x[1].m||{}).forEach(function(k){mm[k]=(mm[k]||0)+x[1].m[k];});});
+    var bars=Object.keys(mm).sort().map(function(k){return [MN[+k.slice(5)-1]+" "+AR(k.slice(0,4)),mm[k]];});
+    var tl=[];cs.forEach(function(x){(x[1].t||[]).forEach(function(r){tl.push(r);});});tl.sort(function(a,b){return a.d<b.d?-1:1;});
+    var secs=[];if(bars.length>1)secs.push({t:"التوزيع على الأشهر",bars:bars});
+    if(tl.length)secs.push({t:"التفاصيل",tbl:[["م","البيان","العدد","آخر تاريخ"]].concat(tl.slice(-22).map(function(r,i){return [AR(i+1),r.t,AR(r.c||1),AR(r.d)];}))});
+    return TLx.docImg({title:mp[2],file:mp[2]+" — منصة المدير",color:"#0d6b52",
+      rows:[["المصدر","منصة المدير"+(d.school?" — "+d.school:"")],["الفترة","من بداية العام الدراسي حتى "+AR(new Date(d.at).toISOString().slice(0,10))]].concat(cs.filter(function(x){return x[1].n;}).map(function(x){return [LBL[x[0]]||x[0],AR(x[1].n)];})),
+      secs:secs,sign:[[S.meta.name||d.who||ROLES[ROLE].t,ROLES[ROLE].t]]});}
+  function unlinkOld(keep){var o=S.meta.mpf||{},all=[];Object.keys(o.f||{}).forEach(function(k){var ids=o.f[k]||[],it=S.it[k];all=all.concat(ids);if(it&&Array.isArray(it.fl))it.fl=it.fl.filter(function(f){return ids.indexOf(f.id)<0;});});
+    all.forEach(function(id){if(keep.indexOf(id)>=0)return;var used=Object.keys(S.it).some(function(k){return (S.it[k].fl||[]).some(function(f){return f.id===id;});});if(used)return;delete FILES[id];try{fileDel(id);}catch(e){}});}
+  function run(key,st){st("جاري الجلب من منصة المدير…");
+    return fetch(API+key).then(function(r){return r.json().then(function(j){if(!r.ok)throw j.error||"err";return j;});}).then(function(d){
+      st("جاري تجهيز التقارير…");var made={},n=0,chain=Promise.resolve(),nw=[];
+      MAP.forEach(function(mp){if(!S.it[mp[0]])return;chain=chain.then(function(){var p=report(d,mp);return p&&p.then(function(r){if(r)nw.push([mp,r]);});});});
+      return chain.then(function(){unlinkOld(nw.map(function(x){return x[1].id;}));nw.forEach(function(x){var it=S.it[x[0][0]];it.fl=Array.isArray(it.fl)?it.fl:[];it.fl.push({id:x[1].id,n:x[1].n,at:Date.now()});
+          var dd=String(it.d||"").trim();if(dd.indexOf(x[0][3])<0)it.d=dd?dd+" · "+x[0][3]:x[0][3];if(!it.m)it.m=1;(made[x[0][0]]=made[x[0][0]]||[]).push(x[1].id);n++;});
+        S.meta.mpf={key:key,at:Date.now(),f:made,who:d.who,school:d.school};save();try{reRender();}catch(e){}try{renderAllFiles();}catch(e){}try{renderDash();}catch(e){}
+        return n;});});}
+  function sheet(pre){var o=document.createElement("div"),m=S.meta.mpf||{};o.className="shv";
+    o.innerHTML='<div class="sheet"><h2>🔗 جلب أعمالي من منصة المدير</h2><div class="sub">من منصة المدير ← «الإعدادات» (أو «لوحة المتابعة» للوكيل) ← «ربط ملف الأداء»، انسخ الرمز والصقه هنا. يجيب أعمالك هذا العام (الخطة والمبادرات، المحاضر، الزيارات، الانضباط، المناوبة، السلوك الإيجابي…) ويحطها تقارير في بنودها. ما يجيب أسماء طلاب أو معلمين.</div>'+
+      '<label class="fl">رمز الربط</label><input id="mpfK" dir="ltr" inputmode="text" autocomplete="off" placeholder="الصق الرمز هنا" value="'+(pre||m.key||"")+'" style="width:100%;font-size:16px;padding:10px;border:1px solid var(--line,#d3ddd9);border-radius:10px">'+
+      (m.at?'<div class="sub" style="margin-top:8px">آخر جلب: '+AR(new Date(m.at).toLocaleDateString("ar-SA-u-nu-latn"))+(m.school?" — "+m.school:"")+'. الجلب من جديد يحدّث التقارير ويستبدل القديمة منها فقط، وشواهدك الثانية ما تتأثر.</div>':'')+
+      '<div class="sub" id="mpfSt" style="margin-top:8px"></div><button class="btn" type="button" id="mpfGo" style="margin-top:10px">جلب الآن</button><button class="btn g" type="button" data-x31>إغلاق</button></div>';
+    o.addEventListener("click",function(ev){if(ev.target===o||ev.target.closest("[data-x31]")){o.remove();return;}
+      if(ev.target.closest("#mpfGo")){var k=(o.querySelector("#mpfK").value.match(/[0-9a-f]{24}/)||[])[0],stE=o.querySelector("#mpfSt"),b=ev.target.closest("#mpfGo"),st=function(t){stE.textContent=t;};
+        if(!k){st("الرمز غير صحيح: انسخه كامل من منصة المدير.");return;}if(typeof DEMO!=="undefined"&&DEMO){st("في وضع التجربة ما يُحفظ شي. اشترك وجرّب الجلب.");return;}
+        b.disabled=true;run(k,st).then(function(n){try{sessionStorage.removeItem("sh_mpfk");}catch(e){}st(n?"✓ أُضيف "+AR(n)+" تقرير إلى بنودها.":"ما لقينا أعمال مسجلة هذا العام في منصة المدير.");toast(n?"✓ جُلبت أعمالك من منصة المدير":"ما فيه أعمال جديدة");})
+          .catch(function(e){st(e==="not_found"?"الرمز غير صالح أو أُلغي. أنشئ رمزًا جديدًا من منصة المدير.":e==="revoked"?"حسابك في منصة المدير موقوف أو محذوف.":e==="too_many_attempts"?"محاولات كثيرة، جرّب بعد ربع ساعة.":"تعذّر الاتصال، تأكد من الإنترنت.");})
+          .then(function(){b.disabled=false;});}});
+    document.body.appendChild(o);}
+  window.mpfSheet=sheet;
+  document.addEventListener("click",function(ev){if(ev.target.closest("[data-mpf]")){ev.preventDefault();sheet();}});
+  var ml=document.querySelector("#tab-more .mlist");if(ml){var r0=ml.querySelector("[data-pickrole]");(r0||ml.firstChild).insertAdjacentHTML(r0?"afterend":"beforebegin",'<button class="mrow" type="button" data-mpf><span>🔗</span><div><b>جلب أعمالي من منصة المدير</b><small>الخطة، المحاضر، الزيارات، الانضباط… تنحط شواهد تلقائيًا</small></div><span class="chv">‹</span></button>');}
+  if(hk)whenApp(function(){sheet(hk);});
 })();
 
 
