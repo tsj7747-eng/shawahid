@@ -232,7 +232,7 @@ th{color:var(--muted);font-weight:600;font-size:11px}
 
 <!-- ============ شاشة التفعيل ============ -->
 <div class="gate" id="gate" hidden>
-  <div style="margin-bottom:12px"><h1>تفعيل البرنامج</h1><div class="sub">ملف شواهد الأداء — الإصدار 1</div></div>
+  <div style="margin-bottom:12px"><h1>اشترك في ملف الشواهد</h1><div class="sub">ملف الأداء الوظيفي للمعلم — التفعيل برقم الجوال</div></div>
   <p class="tip" id="iosTip" hidden>أنت تفتح البرنامج من متصفح سفاري. أضفه أولًا للشاشة الرئيسية (زر المشاركة ← «إضافة إلى الشاشة الرئيسية»)، ثم افتحه من أيقونته وفعّله من هناك؛ لأن التفعيل من سفاري لا ينتقل إلى الأيقونة.</p>
   <div class="pc">
     <h3>١) رمز جهازك</h3>
@@ -418,7 +418,7 @@ th{color:var(--muted);font-weight:600;font-size:11px}
 /* ================= إعدادات المنتج والتخزين ================= */
 var PRODUCT="SHAWAHID",VERSION="1",SELLER_WA="966533243387";
 /* رقم إصدار البرنامج للمستخدم (غير رقم الترخيص VERSION) */
-var APP_VER="3.1";
+var APP_VER="3.2";
 var PUBLIC_KEY={"kty": "EC", "x": "lhhgqnPakrm0Th_UjGXUSFIZUG8Al2ymWhC0-aDv2zI", "y": "aD_FeunDFVqxvxaLmeWBF_83h3hfIDRs9SyOqF9aJ18", "crv": "P-256"};
 var LS_STATE="sh_state_v1",LS_DEV="sh-device",LS_LIC="sh-lic";
 var IS_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
@@ -1519,10 +1519,10 @@ function licOldBox(device, start){ licCss(); if (document.getElementById('oldSub
       return licCall(code, key, device, true).then(function(r){ if (r.ok) return licStore(code, key).then(function(){ document.getElementById('gate').hidden = true; start(); licButton(); }); st.textContent = r.error === 'too_many_moves' ? LIC_MOVES : 'تعذّر النقل.'; }); }).catch(function(){ st.textContent = 'تحقق من الإنترنت ثم أعد المحاولة.'; }); }; }
 // التفعيل السريع برقم الجوال (مسطرة): يظهر أعلى شاشة التفعيل، والمفتاح يصل تلقائيًا بعد موافقة البائع
 function licQuick(code, device, start, expired){ var g = document.getElementById('gate'); if (!g || g.querySelector('.mstAct')) return;
-  var first = g.querySelector('section, .panel'); var box = mstAct({p:PRODUCT, code:code, name:LIC_NAME, el:g, before:first, expired:expired, onKey:function(key){
+  var shw = g.querySelector('.shw'), first = shw ? shw.nextSibling : g.querySelector('section, .panel'); var box = mstAct({p:PRODUCT, code:code, name:LIC_NAME, el:g, before:first, expired:expired, onKey:function(key){
     return Promise.resolve(verifyKey(code, key)).then(function(ok){ if (!ok) return;
       return licCall(code, key, device, true).catch(function(){}).then(function(){ return licStore(code, key); }).then(function(){ g.hidden = true; start(); licButton(); }); }); }});
-  var n = document.createElement('p'); n.style.cssText = 'margin:0 0 10px;color:#5d6880;font-weight:700;text-align:center'; n.textContent = 'أو بالطريقة السابقة: رمز الجهاز ومفتاح التفعيل'; box.parentNode.insertBefore(n, box.nextSibling); }
+}
 // عند انقطاع الإنترنت يعمل البرنامج كالمعتاد؛ لا يُغلق إلا إذا أكد الخادم نقله
 function licBoot(device, start, gate){ return Promise.all([idbGet('licCode'), idbGet('licKey')]).then(function(v){ var code = v[0] || lsGet(LIC_LS + '-code') || device, key = v[1] || lsGet(LIC_LS);
   return (key ? Promise.resolve(verifyKey(code, key)).catch(function(){ return false; }) : Promise.resolve(false)).then(function(ok){ if (!ok) { gate(device); licOldBox(device, start); licQuick(device, device, start, false); return; } LIC = {code:code, key:key};
@@ -1590,6 +1590,32 @@ function mstAct(o){
   return box;
 }
 
+/* v3.2: تصفح المنصة قبل الاشتراك + التفعيل بالجوال فقط */
+var DEMO=false;
+(function(){var st=document.createElement("style");st.textContent=["#gate>.pc{display:none!important}",
+  ".shw{background:#fff;border:1px solid #dfe8e4;border-radius:18px;padding:16px;margin:0 0 14px;box-shadow:0 6px 18px rgba(13,107,82,.08)}.shw h3{margin:0 0 6px;font-size:18px;color:#0d6b52}.shw p{margin:0 0 8px;color:#4d5d58;font-size:14px;line-height:1.7}",
+  ".shw ul{list-style:none;padding:0;margin:6px 0 12px;display:grid;gap:6px}.shw li{display:flex;gap:8px;align-items:flex-start;font-size:14px;line-height:1.6}.shw li span{flex:0 0 auto}",
+  ".shw .tryb{display:block;width:100%;font:inherit;font-weight:800;font-size:16px;padding:13px;border:0;border-radius:12px;background:#0d6b52;color:#fff;cursor:pointer}",
+  "#oldSub{margin-top:14px;font-size:13px;opacity:.85}",
+  ".demob{position:fixed;top:0;left:0;right:0;z-index:9990;display:flex;gap:8px;align-items:center;justify-content:space-between;background:#c9962b;color:#1b1400;padding:8px 12px calc(8px);font-weight:700;font-size:13px;box-shadow:0 2px 10px rgba(0,0,0,.15)}.demob button{font:inherit;font-weight:800;border:0;border-radius:9px;padding:7px 12px;background:#0b4f3d;color:#fff;cursor:pointer;white-space:nowrap}",
+  "body.demo{padding-top:44px}","body:has(#gate:not([hidden])) .bnav{display:none}"].join("\n");document.head.appendChild(st);})();
+var _showGate=showGate;showGate=function(code){_showGate.apply(this,arguments);var g=$("#gate");if(!g||g.querySelector(".shw"))return;
+  var d=document.createElement("div");d.className="shw";
+  d.innerHTML='<h3>👀 شف المنصة قبل ما تشترك</h3><p>ملفك الوظيفي كامل في جوالك، مرتب على نموذج تقييم الأداء.</p><ul>'+
+    [["📁","١١ عنصر و٧٦ بند حسب نموذج تقييم الأداء الوظيفي"],["📷","صوّر الشاهد وينربط بالبند المناسب تلقائيًا"],["🎯","أكثر من ٣٠ استراتيجية تدريس بتقارير جاهزة"],["📝","محاضر ونماذج جاهزة بتوقيعك وتوقيع زملائك"],
+     ["📚","أوراق عمل لكل المواد والصفوف"],["🖨️","ملف PDF كامل بتصميم مرتب للطباعة"],["📤","إرسال الشواهد لمنصة المدير"],["📶","يشتغل حتى بدون إنترنت"]].map(function(x){return '<li><span>'+x[0]+'</span>'+x[1]+'</li>';}).join("")+
+    '</ul><button type="button" class="tryb">تصفّح المنصة وجرّبها</button><p style="margin:8px 0 0;font-size:12.5px">التجربة ما تحفظ شي. لما يعجبك ارجع هنا وفعّل برقم جوالك.</p>';
+  var h=g.firstElementChild;g.insertBefore(d,h?h.nextSibling:g.firstChild);
+  d.querySelector(".tryb").onclick=demoStart;};
+function demoStart(){DEMO=true;
+  save=function(){try{setSave("وضع التجربة — لا يُحفظ شي");}catch(e){}};filePut=function(){return Promise.resolve(true);};fileDel=function(){return Promise.resolve(true);};
+  try{lsSet("sh_welcomed","1");}catch(e){}
+  S.meta.name=S.meta.name||"أ. معلم تجريبي";S.meta.subj=S.meta.subj||"لغتي";S.meta.prin=S.meta.prin||"مدير المدرسة";
+  var smp={"1.0":"التزمت بالحضور قبل بداية الدوام طوال الفصل","1.10":"نفّذت إذاعة صباحية عن القيم مع طلاب الصف الرابع","3.2":"حضرت لقاء أولياء الأمور وناقشت مستويات ١٨ طالبًا","4.1":"طبّقت استراتيجية الرؤوس المرقمة في درس الفهم القرائي، وتحسّنت مشاركة الطلاب","5.6":"حلّلت نتائج اختبار الفترة وأعددت تقريرًا بنسب الإتقان لكل مهارة"};
+  Object.keys(smp).forEach(function(k){if(S.it[k]&&!S.it[k].d)S.it[k].d=smp[k];});
+  document.body.classList.add("demo");var b=document.createElement("div");b.className="demob";b.innerHTML='<span>👀 وضع التجربة — جرّب كل شي، وما ينحفظ</span><button type="button">اشترك الآن</button>';
+  b.querySelector("button").onclick=function(){location.reload();};document.body.appendChild(b);
+  openApp();try{renderDash();renderEls();}catch(e){}try{goTab("dash");}catch(e){}try{setSave("وضع التجربة — لا يُحفظ شي");}catch(e){}window.scrollTo(0,0);}
 deviceCode().then(function(d){return licBoot(d,openApp,showGate);});
 /* ---- رقم الإصدار وشريط «يوجد تحديث» حتى يحدّث المستخدم ---- */
 function verParts(v){return String(v||"0").split(".").map(function(x){return Number(x)||0;});}
