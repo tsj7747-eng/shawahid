@@ -1,6 +1,6 @@
 // يحفظ نسخة من البرنامج ليعمل دون اتصال، ويحدّثها في الخلفية عند توفر الإنترنت
-const CACHE = 'shawahid-v30';
-const FILES = ['./', './index.html', './pdfjs/pdf.min.mjs', './pdfjs/pdf.worker.min.mjs'];
+const CACHE = 'shawahid-v31';
+const FILES = ['./', './index.html', './pdfjs/pdf.min.mjs', './pdfjs/pdf.worker.min.mjs', './fonts/plex-400-ar.woff2', './fonts/plex-400-la.woff2', './fonts/plex-500-ar.woff2', './fonts/plex-500-la.woff2', './fonts/plex-600-ar.woff2', './fonts/plex-600-la.woff2', './fonts/plex-700-ar.woff2', './fonts/plex-700-la.woff2'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
