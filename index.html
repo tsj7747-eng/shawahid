@@ -417,7 +417,7 @@ th{color:var(--muted);font-weight:600;font-size:11px}
 /* ================= إعدادات المنتج والتخزين ================= */
 var PRODUCT="SHAWAHID",VERSION="1",SELLER_WA="966533243387";
 /* رقم إصدار البرنامج للمستخدم (غير رقم الترخيص VERSION) */
-var APP_VER="2.9.2";
+var APP_VER="3.0";
 var PUBLIC_KEY={"kty": "EC", "x": "lhhgqnPakrm0Th_UjGXUSFIZUG8Al2ymWhC0-aDv2zI", "y": "aD_FeunDFVqxvxaLmeWBF_83h3hfIDRs9SyOqF9aJ18", "crv": "P-256"};
 var LS_STATE="sh_state_v1",LS_DEV="sh-device",LS_LIC="sh-lic";
 var IS_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
@@ -2651,6 +2651,136 @@ function renderTools(){var s=$("#tab-tl");if(!s)return;var b=$("#tlBody");if(!b)
       oo.rec.gr[nn]=oo.rec.gr[nn]||{};if(vv==="")delete oo.rec.gr[nn][zz[1]];else oo.rec.gr[nn][zz[1]]=vv;save();var s2=tkStats(oo.sb,oo.cls,oo.rec).rows[Number(zz[0])].g;var td=document.getElementById("tkT"+zz[0]);if(td)td.textContent=AR(s2);}if(ev.target.id==="wsSch"){wsS().sch=ev.target.value.trim();save();}});
 })();
 window.TLx={formSheet:formSheet,renderTools:renderTools};
+})();
+/* v3.0 — أولويات التطوير ١–٦:
+   ١ تذكير بالنسخة الاحتياطية في الرئيسية  ٢ تاريخ وفصل لكل شاهد (يُعدَّل، وتصفية بالفصل)  ٣ كشف الملف المكرر عند الرفع
+   ٤ قراءة نص PDF تلقائيًا، ونص الصور عند الطلب (على الجهاز)  ٥ رئيسية أقصر: ٣ بنود مقترحة  ٦ «الأدوات» في الشريط السفلي */
+(function(){
+  var DAY=864e5;
+  /* ---------- ٢: تاريخ وفصل ---------- */
+  function tsOf(f){if(f&&f.at)return f.at;var m=/^f([0-9a-z]+)[0-9a-z]{5}$/.exec((f&&f.id)||"");if(m){var t=parseInt(m[1],36);if(t>1.5e12&&t<4e12)return t;}return 0;}
+  function semOf(t){var d=new Date(t||Date.now()),m=d.getMonth()+1,first=m>=8||(m===1&&d.getDate()<=15);return {s:first?1:2,y:m>=8?d.getFullYear():d.getFullYear()-1};}
+  var SEMN={1:"الفصل الأول",2:"الفصل الثاني"};
+  var HF=null;try{HF=new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura",{day:"numeric",month:"numeric"});}catch(e){}
+  function dShort(t){if(!t)return "بلا تاريخ";try{return HF?HF.format(new Date(t)):new Date(t).toLocaleDateString("ar");}catch(e){return "";}}
+  function stamp(){Object.keys(S.it).forEach(function(k){(S.it[k].fl||[]).forEach(function(f){if(!f.at)f.at=tsOf(f)||Date.now();});});}
+  stamp();
+  var _save=save;save=function(){stamp();return _save.apply(this,arguments);};
+  function allEv(){var a=[];Object.keys(S.it).forEach(function(k){(S.it[k].fl||[]).forEach(function(f,j){a.push({k:k,j:j,f:f,t:tsOf(f)});});});return a;}
+  var SEMF=Number(lsGet("sh_semf")||0);
+  function inSem(t){if(!SEMF)return true;var s=semOf(t),c=semOf();return s.s===SEMF&&s.y===c.y;}
+  var _bnd=bnd;bnd=function(e,i){var k=KEY(e,i),h=_bnd(e,i);
+    (S.it[k].fl||[]).forEach(function(f,j){var t=tsOf(f),sm=semOf(t),dt=new Date(t||Date.now()),v=dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0")+"-"+String(dt.getDate()).padStart(2,"0"),
+        tag='<label class="fdt'+(inSem(t)?"":" off")+'" title="اضغط لتعديل تاريخ الشاهد">'+dShort(t)+' · ف'+AR(sm.s)+'<input type="date" data-fdt="'+k+'|'+j+'" value="'+v+'"></label>';
+      h=h.replace('<button data-fdel="'+k+'|'+j+'"',tag+'<button data-fdel="'+k+'|'+j+'"');});
+    return h;};
+  var _rels=renderEls;renderEls=function(o){_rels(o);var l=$("#elList");if(!l)return;var bar=$("#semBar");
+    if(!bar){bar=document.createElement("div");bar.id="semBar";l.parentNode.insertBefore(bar,l);}
+    var c=semOf(),a=allEv(),n1=a.filter(function(x){var s=semOf(x.t);return s.s===1&&s.y===c.y;}).length,n2=a.filter(function(x){var s=semOf(x.t);return s.s===2&&s.y===c.y;}).length;
+    bar.innerHTML='<button data-semf="0" class="'+(SEMF?"":"on")+'">كل الشواهد ('+AR(a.length)+')</button><button data-semf="1" class="'+(SEMF===1?"on":"")+'">الفصل الأول ('+AR(n1)+')</button><button data-semf="2" class="'+(SEMF===2?"on":"")+'">الفصل الثاني ('+AR(n2)+')</button>';};
+  document.addEventListener("click",function(ev){var t=ev.target,d;
+    if((d=t.closest("[data-semf]"))){SEMF=Number(d.dataset.semf);lsSet("sh_semf",String(SEMF));renderEls();return;}
+  });
+  document.addEventListener("change",function(ev){var d=ev.target.closest&&ev.target.closest("input[data-fdt]");if(!d||!d.value)return;var p=d.dataset.fdt.split("|"),f=((S.it[p[0]]||{}).fl||[])[Number(p[1])];if(!f)return;
+    f.at=new Date(d.value+"T12:00:00").getTime();save();toast("✓ تم تعديل تاريخ الشاهد");renderEls();renderDash();});
+
+  /* ---------- ١: النسخة الاحتياطية ---------- */
+  var _bb=buildBackup;buildBackup=function(){return _bb.apply(this,arguments).then(function(t){lsSet("sh_lastbk",String(Date.now()));return t;});};
+  function bkCard(){var n=Object.keys(FILES).length+allEv().length;if(!n)return "";
+    var last=Number(lsGet("sh_lastbk")||0),days=last?Math.floor((Date.now()-last)/DAY):-1;if(last&&days<7)return "";
+    return '<div class="bkc"><span>🛟</span><div><b>'+(last?"آخر نسخة احتياطية قبل "+AR(days)+" يوم":"ما حفظت نسخة احتياطية بعد")+'</b><small>شواهدك محفوظة في هذا الجهاز فقط. لو ضاع الجوال أو انمسحت بيانات المتصفح تضيع، فاحفظ نسخة كل أسبوع.</small></div><button class="btn sm" data-bk>احفظ نسخة الآن</button></div>';}
+  document.addEventListener("click",function(ev){if(ev.target.closest("[data-bk]")){ev.preventDefault();goTab("rp");setTimeout(function(){var b=$("#dlJson");if(b){b.click();var s=$("#dlSt");if(s&&s.scrollIntoView)s.scrollIntoView({block:"center"});}},150);}});
+
+  /* ---------- ٥: رئيسية أقصر ---------- */
+  function picks(n){var ex={},ns=nextStep();if(ns)ex[ns.k]=1;
+    return EL.map(function(e){var s=elStat(e);return {e:e,v:e.w*(1-s.pct/100)+(s.a.c?0:.5)};}).sort(function(a,b){return b.v-a.v;})
+      .map(function(x){for(var i=0;i<x.e.b.length;i++){var k=KEY(x.e,i);if(!ex[k]&&!HAS(S.it[k]))return {e:x.e,i:i,k:k};}return null;}).filter(Boolean).slice(0,n);}
+  var _rd=renderDash;renderDash=function(){_rd.apply(this,arguments);var box=$("#dashBody");if(!box)return;
+    var a=allEv(),c=semOf(),nSem=a.filter(function(x){var s=semOf(x.t);return s.s===c.s&&s.y===c.y;}).length,lastT=a.reduce(function(m,x){return Math.max(m,x.t||0);},0),ago=lastT?Math.floor((Date.now()-lastT)/DAY):-1;
+    var hero=box.querySelector(".hero"),ins=document.createElement("div");
+    ins.innerHTML=bkCard()+(a.length?'<div class="actc'+(ago>14?" warn":"")+'"><span>'+(ago>14?"⏰":"📅")+'</span><div><b>'+SEMN[c.s]+': '+AR(nSem)+' شاهد</b><small>'+(ago<=0?"آخر شاهد رفعته اليوم":"آخر شاهد رفعته قبل "+AR(ago)+" يوم")+(ago>14?" — لا توقف التوثيق، ارفع شاهد هذا الأسبوع":"")+'</small></div></div>':"");
+    if(hero&&ins.innerHTML)hero.parentNode.insertBefore(ins,hero.nextSibling);
+    var sech=box.querySelector(".sech"),el=box.querySelector(".elist");
+    if(sech&&el){var pk=picks(3);
+      sech.innerHTML='<h3>📌 ابدأ بهذي</h3><button class="lnk" data-scr="file">كل العناصر ('+AR(EL.length)+') ‹</button>';
+      el.innerHTML=pk.length?pk.map(function(p){return '<button class="erow" data-fe="'+p.e.n+'" data-fk="'+p.k+'"><span class="eic">'+ICO[p.e.n]+'</span><span class="emid"><b>'+esc(p.e.b[p.i])+'</b><span class="emeta">'+esc(p.e.t)+' · وزن العنصر '+AR(p.e.w)+'٪</span></span><span class="chv">‹</span></button>';}).join("")
+        :'<div class="sub" style="padding:10px">كل البنود موثّقة 🎉 راجع جودة شواهدك من «ملفي».</div>';}};
+
+  /* ---------- ٣: كشف التكرار ---------- */
+  function sha(b){try{if(!(window.crypto&&crypto.subtle))return Promise.resolve("");return (b.arrayBuffer?b.arrayBuffer():new Response(b).arrayBuffer()).then(function(x){return crypto.subtle.digest("SHA-256",x);})
+    .then(function(h){return Array.prototype.map.call(new Uint8Array(h),function(v){return ("0"+v.toString(16)).slice(-2);}).join("");}).catch(function(){return "";});}catch(e){return Promise.resolve("");}}
+  var HSH={};
+  var _sf=saveFile;saveFile=function(file){if(!file||file.size>20*1024*1024)return _sf(file);
+    return sha(file).then(function(h){if(!h)return _sf(file);
+      var cands=Object.keys(FILES).filter(function(id){var r=FILES[id];return r&&r.blob&&r.blob.size===file.size;}),ch=Promise.resolve(null);
+      cands.forEach(function(id){ch=ch.then(function(found){if(found)return found;if(HSH[id])return HSH[id]===h?id:null;return sha(FILES[id].blob).then(function(x){HSH[id]=x;return x===h?id:null;});});});
+      return ch.then(function(dup){if(dup&&FILES[dup])return {id:dup,n:FILES[dup].name,dup:true};
+        return _sf(file).then(function(r){if(r)HSH[r.id]=h;return r;});});});};
+  function where(id){return Object.keys(S.it).filter(function(k){return (S.it[k].fl||[]).some(function(f){return f.id===id;});});}
+  function kName(k){var p=String(k).split("."),e=EL.filter(function(z){return String(z.n)===p[0];})[0];return e&&e.b[Number(p[1])]?e.b[Number(p[1])]:k;}
+  function dupMsg(ks){return "نفس الملف مرفوع من قبل في: "+ks.map(function(k){return "«"+kName(k)+"»";}).join("، ");}
+  doUpload=function(file,targetKey){upSt("جارٍ حفظ المرفق…");
+    saveFile(file).then(function(r){if(!r)return;var w=r.dup?where(r.id):[];
+      if(targetKey){if(w.indexOf(targetKey)>=0){upSt("");toast("هذا الملف موجود في هذا البند من قبل، ما أضفته مرة ثانية.");return;}
+        attach(targetKey,r);upSt("");if(w.length)toast("⚠️ "+dupMsg(w)+". الأفضل ما تكرر نفس الشاهد في أكثر من بند.");return;}
+      if(w.length){upSt("");DUPF={file:file,r:r};$("#sugBox").innerHTML='<div class="sug"><div class="dupw">⚠️ '+esc(dupMsg(w))+'.<br>ما أضفته مرة ثانية حتى لا يتكرر نفس الشاهد.</div><button class="btn g sm" type="button" data-dupgo>هو شاهد لبند ثاني فعلًا — اقترح لي البند</button></div>';return;}
+      pendingFile=r;lastApplied=null;runClassify(file);});};
+  var DUPF=null;
+  document.addEventListener("click",function(ev){if(!ev.target.closest("[data-dupgo]")||!DUPF)return;var d=DUPF;DUPF=null;pendingFile=d.r;lastApplied=null;
+    var al=$("#autoLink"),was=al&&al.checked;if(al)al.checked=false;Promise.resolve(runClassify(d.file)).then(function(){if(al)al.checked=was;});});
+
+  /* ---------- ٤: قراءة نص الملف ---------- */
+  function normAr(t){t=String(t||"");try{t=t.normalize("NFKC");}catch(e){}return t.replace(/[\u06BE\u06C1\u06D5]/g,"\u0647").replace(/[\u06CC\u06D2]/g,"\u064A").replace(/\u06A9/g,"\u0643").replace(/[\u064B-\u065F\u0640]/g,"");}
+  var XTXT="";var _cls=classify;classify=function(t){return _cls(XTXT?(t+" "+XTXT):t);};
+  /* يرتّب قطع النص حسب السطر ثم من اليمين لليسار، ويضم الحروف المتجاورة (بعض ملفات PDF تخزن كل حرف وحده) */
+  function layText(items){var L={};items.forEach(function(it){if(!it.str||!it.transform)return;var y=Math.round(it.transform[5]/3);(L[y]=L[y]||[]).push(it);});
+    return Object.keys(L).sort(function(a,b){return b-a;}).map(function(y){var a=L[y].sort(function(p,q){return q.transform[4]-p.transform[4];}),o="",prev=null;
+      a.forEach(function(it){var h=Math.abs(it.transform[3])||10;if(prev!==null){var gap=prev.transform[4]-(it.transform[4]+(it.width||0));o+=(gap>h*.2||/\s$/.test(prev.str)||/^\s/.test(it.str))?" ":"";}o+=it.str;prev=it;});return o;}).join(" ");}
+  function pdfText(file){return pdfjs().then(function(lib){return file.arrayBuffer().then(function(b){return lib.getDocument({data:new Uint8Array(b),isEvalSupported:false}).promise;});})
+    .then(function(doc){var n=Math.min(doc.numPages,3),out=[],p=Promise.resolve();for(var i=1;i<=n;i++)(function(i){p=p.then(function(){return doc.getPage(i).then(function(pg){return pg.getTextContent();}).then(function(tc){out.push(layText(tc.items));});});})(i);
+      return p.then(function(){return out.join(" ").replace(/\s+/g," ").slice(0,4000);});}).catch(function(){return "";});}
+  var _tess=null;
+  function tess(){if(window.Tesseract)return Promise.resolve(window.Tesseract);if(_tess)return _tess;
+    _tess=new Promise(function(res,rej){var s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";s.onload=function(){res(window.Tesseract);};s.onerror=function(){_tess=null;rej(new Error("load"));};document.head.appendChild(s);});return _tess;}
+  function ocr(file){return tess().then(function(T){return T.recognize(file,"ara+eng",{logger:function(m){var p=m.progress?AR(Math.round(m.progress*100))+"٪":"";
+      if(m.status==="recognizing text")upSt("جارٍ قراءة الكلام في الصورة… "+p);else upSt("أول مرة فقط: جارٍ تنزيل أداة القراءة… "+p);}});})
+    .then(function(r){return ((r&&r.data&&r.data.text)||"").replace(/\s+/g," ").slice(0,4000);});}
+  function isImgF(f){return f&&isImg({type:f.type,name:f.name});}
+  function isPdfF(f){return f&&isPdf({type:f.type,name:f.name});}
+  function noSug(){var b=$("#sugBox");return b&&/لم أتعرّف/.test(b.textContent);}
+  function withText(file,t){XTXT=normAr(t);try{_rc(file);}finally{XTXT="";}}
+  var _rc=runClassify;runClassify=function(file){
+    if(isPdfF(file)){upSt("جارٍ قراءة نص الملف…");return pdfText(file).then(function(t){upSt("");withText(file,t);ocrOffer(file,!t);});}
+    _rc(file);ocrOffer(file,false);return Promise.resolve();};
+  function ocrOffer(file,pdfEmpty){if(!file||!noSug())return;if(!(isImgF(file)||(isPdfF(file)&&pdfEmpty)))return;
+    var b=$("#sugBox .sug");if(!b)return;var d=document.createElement("div");d.className="ocrb";
+    d.innerHTML='<button class="btn g sm" type="button">🔍 اقرأ الكلام اللي في '+(isImgF(file)?"الصورة":"الملف")+' واقترح البند</button><small>تتم القراءة على جهازك. أول مرة تنزل أداة القراءة (حوالي ٨ ميجا).</small>';
+    b.insertBefore(d,b.firstChild);d.querySelector("button").onclick=function(){d.innerHTML='<small>جارٍ القراءة…</small>';
+      var src=isImgF(file)?Promise.resolve(file):pdfFirstPage(file);
+      src.then(ocr).then(function(t){upSt("");if(!t.trim()){d.innerHTML='<small>ما قدرت أقرأ كلام واضح من الملف — اختر البند بنفسك.</small>';return;}withText(file,t);
+        if(noSug()){var b2=$("#sugBox .sug");if(b2)b2.insertAdjacentHTML("afterbegin",'<div class="ocrb"><small>قرأت الملف وما لقيت كلام يدل على بند معيّن — اختره بنفسك.</small></div>');}})
+        .catch(function(){upSt("");d.innerHTML='<small>تعذّر تنزيل أداة القراءة — تأكد من الاتصال بالإنترنت وحاول مرة ثانية.</small>';});};}
+  function pdfFirstPage(file){return pdfjs().then(function(lib){return file.arrayBuffer().then(function(b){return lib.getDocument({data:new Uint8Array(b),isEvalSupported:false}).promise;});})
+    .then(function(doc){return doc.getPage(1);}).then(function(pg){var v0=pg.getViewport({scale:1}),vp=pg.getViewport({scale:1600/v0.width}),c=document.createElement("canvas");c.width=vp.width;c.height=vp.height;
+      var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);return pg.render({canvasContext:x,viewport:vp}).promise.then(function(){return new Promise(function(r){c.toBlob(r,"image/png");});});});}
+
+  /* ---------- ٦: الأدوات في الشريط السفلي ---------- */
+  var sb=document.querySelector('.bnav [data-scr="st"]');if(sb)sb.outerHTML='<button data-tl="1" data-navtl="1">🧰<span>الأدوات</span></button>';
+  var bk=document.querySelector('#tab-tl .sbk .back');if(bk)bk.setAttribute("data-scr","home");
+  var _gt=goTab;goTab=function(name){_gt(name);var b=document.querySelector(".bnav [data-navtl]");if(b){var on=name==="tl"||name==="st";b.classList.toggle("on",on);if(on)$$('.bnav [data-scr="more"]').forEach(function(x){x.classList.remove("on");});}};
+  var tlb=$("#tlBody");if(tlb&&window.MutationObserver){var addSt=function(){var tb=tlb.querySelector(".tltabs");if(tb&&!tb.querySelector('[data-scr="st"]'))tb.insertAdjacentHTML("afterbegin",'<button data-scr="st">🎯 الاستراتيجيات</button>');};new MutationObserver(addSt).observe(tlb,{childList:true});addSt();}
+
+  var css=document.createElement("style");css.textContent=[
+    ".bkc,.actc{display:flex;gap:10px;align-items:center;background:var(--card);border:1.5px solid #e2a55b;border-radius:var(--r,14px);padding:11px 12px;margin:10px 0}.bkc>span,.actc>span{font-size:24px}.bkc>div,.actc>div{flex:1;min-width:0}.bkc b,.actc b{display:block;font-size:14px}.bkc small,.actc small{display:block;color:var(--muted);font-size:12px;line-height:1.6}.bkc .btn{width:auto;margin:0;flex:0 0 auto}",
+    ".actc{border-color:var(--line)}.actc.warn{border-color:#e07b39;background:rgba(224,123,57,.07)}",
+    ".sech .lnk{border:0;background:none;color:var(--brand);font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:4px}",
+    ".fdt{position:relative;display:inline-block;font-size:11px;color:var(--muted);border:1px dashed var(--line);border-radius:8px;padding:1px 6px;margin:0 4px;cursor:pointer;white-space:nowrap;overflow:hidden}.fdt input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}",
+    ".fchip:has(.fdt.off){opacity:.35}",
+    "#semBar{display:flex;gap:6px;overflow-x:auto;margin:4px 0 10px}#semBar button{flex:0 0 auto;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 12px;font:inherit;font-size:12.5px;cursor:pointer}#semBar button.on{background:var(--brand);color:#fff;border-color:var(--brand)}",
+    ".dupw{background:rgba(224,123,57,.1);border:1.5px solid #e07b39;border-radius:12px;padding:9px 11px;margin-bottom:8px;font-size:13px;line-height:1.7}",
+    ".ocrb{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}.ocrb .btn{width:auto;align-self:flex-start;margin:0}.ocrb small{color:var(--muted);font-size:12px}"].join("\n");
+  document.head.appendChild(css);
+  try{renderDash();}catch(e){}
 })();
 
 
