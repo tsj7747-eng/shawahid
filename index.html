@@ -421,7 +421,7 @@ th{color:var(--muted);font-weight:600;font-size:11px}
 /* ================= إعدادات المنتج والتخزين ================= */
 var PRODUCT="SHAWAHID",VERSION="1",SELLER_WA="966533243387";
 /* رقم إصدار البرنامج للمستخدم (غير رقم الترخيص VERSION) */
-var APP_VER="3.6";
+var APP_VER="3.7";
 var PUBLIC_KEY={"kty": "EC", "x": "lhhgqnPakrm0Th_UjGXUSFIZUG8Al2ymWhC0-aDv2zI", "y": "aD_FeunDFVqxvxaLmeWBF_83h3hfIDRs9SyOqF9aJ18", "crv": "P-256"};
 var LS_STATE="sh_state_v1",LS_DEV="sh-device",LS_LIC="sh-lic";
 var ROLE=(function(){try{return localStorage.getItem("sh_role")||"";}catch(e){return "";}})();if(ROLE==="wakeel"||ROLE==="mudir")LS_STATE+="-"+ROLE;else ROLE="";var IDB_STATE=ROLE?"state-"+ROLE:"state";
@@ -2771,6 +2771,23 @@ window.TLx={formSheet:formSheet,renderTools:renderTools,docImg:docImg,addEvidenc
     return '<div class="bkc"><span>🛟</span><div><b>'+(last?"آخر نسخة احتياطية قبل "+AR(days)+" يوم":"ما حفظت نسخة احتياطية بعد")+'</b><small>شواهدك محفوظة في هذا الجهاز فقط. لو ضاع الجوال أو انمسحت بيانات المتصفح تضيع، فاحفظ نسخة كل أسبوع.</small></div><button class="btn sm" data-bk>احفظ نسخة الآن</button></div>';}
   document.addEventListener("click",function(ev){if(ev.target.closest("[data-bk]")){ev.preventDefault();goTab("rp");setTimeout(function(){var b=$("#dlJson");if(b){b.click();var s=$("#dlSt");if(s&&s.scrollIntoView)s.scrollIntoView({block:"center"});}},150);}});
 
+  /* ---------- v3.7: تذكير الأسبوع بالعنصر الأقل شواهد (يُحسب في الجهاز نفسه، والأسبوع يبدأ الأحد) ---------- */
+  function wkNo(t){var d=new Date(t||Date.now());return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/DAY-3)/7);}
+  function elFl(e){var n=0;e.b.forEach(function(_,i){n+=((S.it[KEY(e,i)]||{}).fl||[]).length;});return n;}
+  function wkPick(){var k="sh_wk_"+(typeof ROLE!=="undefined"&&ROLE||"t"),w=wkNo(),r=null;try{r=JSON.parse(lsGet(k)||"null");}catch(e){}
+    if(!r||r.w!==w||!EL.some(function(e){return e.n===r.n;})){var m=EL.map(function(e){return {e:e,c:elFl(e)};}).sort(function(a,b){return a.c-b.c||b.e.w-a.e.w;})[0];r={w:w,n:m.e.n,c:m.c};lsSet(k,JSON.stringify(r));}
+    r.k=k;r.e=EL.filter(function(e){return e.n===r.n;})[0];r.now=elFl(r.e);return r;}
+  function wkCard(){if(!allEv().length)return "";var r=wkPick();if(r.off)return "";
+    if(r.now>r.c)return '<div class="actc"><span>✅</span><div><b>أنجزت تذكير الأسبوع</b><small>أضفت شاهدًا لعنصر «'+esc(r.e.t)+'». التذكير التالي الأسبوع القادم.</small></div></div>';
+    var i=0;for(var j=0;j<r.e.b.length;j++)if(!HAS(S.it[KEY(r.e,j)])){i=j;break;}
+    return '<div class="bkc" id="wkCard" style="flex-wrap:wrap"><span>🎯</span><div><b>تذكير الأسبوع: «'+esc(r.e.t)+'»</b><small>'+(r.now?"هذا أقل عناصرك شواهد ("+AR(r.now)+")":"لا يوجد أي شاهد في هذا العنصر")+'، ووزنه '+AR(r.e.w)+'٪. ابدأ بـ«'+esc(r.e.b[i])+'».</small></div>'+
+      '<div style="display:flex;gap:6px;flex:1 1 100%;flex-wrap:wrap"><button class="btn sm" data-fe="'+r.e.n+'" data-fk="'+KEY(r.e,i)+'">أضف شاهدًا</button><button class="btn g sm" data-wkcal>ذكّرني كل أسبوع في التقويم</button><button class="lnk" data-wkoff>ليس هذا الأسبوع</button></div></div>';}
+  document.addEventListener("click",function(ev){var t=ev.target;
+    if(t.closest("[data-wkoff]")){var r=wkPick();lsSet(r.k,JSON.stringify({w:r.w,n:r.n,c:r.c,off:1}));renderDash();return;}
+    if(t.closest("[data-wkcal]")){var d=new Date();do{d.setDate(d.getDate()+1);}while(d.getDay()!==3);var z=function(x){return ("0"+x).slice(-2);},ds=d.getFullYear()+z(d.getMonth()+1)+z(d.getDate());
+      var ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//shawahid//weekly//AR","BEGIN:VEVENT","UID:shawahid-weekly@malaf-shawahid","DTSTAMP:"+new Date().toISOString().replace(/[-:]|\.\d+/g,""),"DTSTART:"+ds+"T190000","DTEND:"+ds+"T191500","RRULE:FREQ=WEEKLY;BYDAY=WE","SUMMARY:أضف شاهدًا لملف الأداء الوظيفي","DESCRIPTION:"+location.origin+location.pathname,"BEGIN:VALARM","ACTION:DISPLAY","TRIGGER:PT0M","DESCRIPTION:ملف الأداء الوظيفي","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
+      var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));a.download="تذكير ملف الأداء.ics";document.body.appendChild(a);a.click();a.remove();toast("افتح الملف ليُضاف تذكير كل أربعاء ٧ مساءً إلى تقويم جوالك");}});
+
   /* ---------- ٥: رئيسية أقصر ---------- */
   function picks(n){var ex={},ns=nextStep();if(ns)ex[ns.k]=1;
     return EL.map(function(e){var s=elStat(e);return {e:e,v:e.w*(1-s.pct/100)+(s.a.c?0:.5)};}).sort(function(a,b){return b.v-a.v;})
@@ -2778,7 +2795,7 @@ window.TLx={formSheet:formSheet,renderTools:renderTools,docImg:docImg,addEvidenc
   var _rd=renderDash;renderDash=function(){_rd.apply(this,arguments);var box=$("#dashBody");if(!box)return;
     var a=allEv(),c=semOf(),nSem=a.filter(function(x){var s=semOf(x.t);return s.s===c.s&&s.y===c.y;}).length,lastT=a.reduce(function(m,x){return Math.max(m,x.t||0);},0),ago=lastT?Math.floor((Date.now()-lastT)/DAY):-1;
     var hero=box.querySelector(".hero"),ins=document.createElement("div");
-    ins.innerHTML=bkCard()+(a.length?'<div class="actc'+(ago>14?" warn":"")+'"><span>'+(ago>14?"⏰":"📅")+'</span><div><b>'+SEMN[c.s]+': '+AR(nSem)+' شاهد</b><small>'+(ago<=0?"آخر شاهد رفعته اليوم":"آخر شاهد رفعته قبل "+AR(ago)+" يوم")+(ago>14?" — لا توقف التوثيق، ارفع شاهد هذا الأسبوع":"")+'</small></div></div>':"");
+    ins.innerHTML=bkCard()+wkCard()+(a.length?'<div class="actc'+(ago>14?" warn":"")+'"><span>'+(ago>14?"⏰":"📅")+'</span><div><b>'+SEMN[c.s]+': '+AR(nSem)+' شاهد</b><small>'+(ago<=0?"آخر شاهد رفعته اليوم":"آخر شاهد رفعته قبل "+AR(ago)+" يوم")+(ago>14?" — لا توقف التوثيق، ارفع شاهد هذا الأسبوع":"")+'</small></div></div>':"");
     if(hero&&ins.innerHTML)hero.parentNode.insertBefore(ins,hero.nextSibling);
     var sech=box.querySelector(".sech"),el=box.querySelector(".elist");
     if(sech&&el){var pk=picks(3);
