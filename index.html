@@ -534,7 +534,7 @@ th{color:var(--muted);font-weight:600;font-size:11px}
 /* ================= إعدادات المنتج والتخزين ================= */
 var PRODUCT="SHAWAHID",VERSION="1",SELLER_WA="966533243387";
 /* رقم إصدار البرنامج للمستخدم (غير رقم الترخيص VERSION) */
-var APP_VER="3.9";
+var APP_VER="3.10";
 var PUBLIC_KEY={"kty": "EC", "x": "lhhgqnPakrm0Th_UjGXUSFIZUG8Al2ymWhC0-aDv2zI", "y": "aD_FeunDFVqxvxaLmeWBF_83h3hfIDRs9SyOqF9aJ18", "crv": "P-256"};
 var LS_STATE="sh_state_v1",LS_DEV="sh-device",LS_LIC="sh-lic";
 var ROLE=(function(){try{return localStorage.getItem("sh_role")||"";}catch(e){return "";}})();if(ROLE==="wakeel"||ROLE==="mudir")LS_STATE+="-"+ROLE;else ROLE="";var IDB_STATE=ROLE?"state-"+ROLE:"state";
@@ -2260,6 +2260,7 @@ function openEl(n,k){FOC=Number(n);Q="";var q=$("#q");if(q)q.value="";goTab("el"
   mo.innerHTML='<div class="sbk"><h2>المزيد</h2></div><div class="mlist">'+
     row("📄","الطباعة والتصدير","PDF كامل بالمرفقات، والنسخة الاحتياطية",'data-sub="rp"')+
     row("🖥️","وضع المناقشة","اعرض عناصرك وأفضل شواهدها على المدير بملء الشاشة",'data-dzo')+
+    row("🔗","رابط منصة المدير",'<span id="mdrSub">'+(window.mdrLabel?window.mdrLabel():"أضف رابطك لتصل شواهدك تلقائيًا")+'</span>','data-mdrl')+
     row("📤","إرسال شواهدي إلى منصة المدير","ترسل الجديد والمعدّل فقط، بالبنود والمرفقات",'data-dmdr')+
     row("👁️","نسخة للمدير أو المشرف","ملف يفتح في أي جهاز للاطلاع فقط",'data-dsup')+
     row("📈","أولويات الرفع","البنود اللي ترفع درجتك أكثر",'data-sub="pr"')+
@@ -3494,7 +3495,7 @@ window.TLx={formSheet:formSheet,renderTools:renderTools,docImg:docImg,addEvidenc
   if(!ROLE)return;
   var ic={1:"📋",2:"🤝",3:"👨‍👩‍👦",4:"🧩",5:"💡",6:"⚖️",7:"🗄️",8:"🎓",9:"🔁",10:"📚",11:"📝",12:"📈",13:"🏫",14:"🗂️",15:"✅",16:"🎨",17:"💻",18:"⭐",19:"🛡️"};Object.keys(ic).forEach(function(k){ICO[k]=ic[k];});
   document.body.classList.add("role");
-  var st=document.createElement("style");st.textContent="body.role .bnav [data-navtl],body.role [data-tl],body.role [data-cal],body.role .cal1,body.role [data-dmdr],body.role .mdrb,body.role [data-rf],body.role .qa [data-scr=st],body.role #tab-more [data-tl]{display:none!important}body.role .qa2{grid-template-columns:repeat(3,1fr)}";document.head.appendChild(st);
+  var st=document.createElement("style");st.textContent="body.role .bnav [data-navtl],body.role [data-tl],body.role [data-cal],body.role .cal1,body.role [data-dmdr],body.role [data-mdrl],body.role .mdrb,body.role [data-rf],body.role .qa [data-scr=st],body.role #tab-more [data-tl]{display:none!important}body.role .qa2{grid-template-columns:repeat(3,1fr)}";document.head.appendChild(st);
   document.querySelectorAll(".sub,.foot").forEach(function(x){if(x.childNodes.length)x.childNodes.forEach(function(nd){if(nd.nodeType===3&&/١١ عنصرًا/.test(nd.nodeValue))nd.nodeValue=nd.nodeValue.replace("١١ عنصرًا",AR(EL.length)+" عنصرًا");});});
   var _rd=renderDash;renderDash=function(){_rd.apply(this,arguments);var sm=document.querySelector("#dashBody .hero .htx small");if(sm&&sm.textContent.indexOf(ROLES[ROLE].t)<0)sm.textContent="ملف "+ROLES[ROLE].t+" · "+sm.textContent;};
   try{renderDash();}catch(e){}
@@ -3594,35 +3595,66 @@ window.TLx={formSheet:formSheet,renderTools:renderTools,docImg:docImg,addEvidenc
   function sent(){try{return JSON.parse(g("mdr.sent")||"{}")||{};}catch(e){return {};}}
   var box=null;
   function show(html){if(!box){box=document.createElement("div");box.id="mdrBox";box.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px";document.body.appendChild(box);}
-    box.innerHTML='<div style="background:#fff;border-radius:16px;max-width:440px;width:100%;padding:20px;direction:rtl;font-family:inherit;max-height:90vh;overflow:auto">'+html+'</div>';box.hidden=false;
+    box.innerHTML='<div style="background:#fff;color:#1B2B26;border-radius:16px;max-width:440px;width:100%;padding:20px;direction:rtl;font-family:inherit;max-height:90vh;overflow:auto">'+html+'</div>';box.hidden=false;
     var c=box.querySelector("[data-x]");if(c)c.onclick=function(){box.hidden=true;};}
-  function err(e){var c=e&&e.code;return c==="not_found"?"الرابط غير صحيح أو أُلغي. اطلب رابطك من إدارة المدرسة.":c==="bad_digits"?"الأرقام غير مطابقة لجوالك المسجل في المدرسة.":c==="too_many_attempts"?"محاولات كثيرة. انتظر ربع ساعة.":c==="expired"?"اشتراك المدرسة في منصة المدير منتهٍ.":c==="too_large"?"ملف أكبر من ١٠ ميجابايت.":c==="unsupported_type"?"نوع ملف غير مدعوم.":"تعذّر الاتصال. تحقق من الإنترنت ثم أعد المحاولة.";}
-  function ask(){var k=g("mdr.tkey");
-    show('<h3 style="margin:0 0 8px">📤 إرسال الشواهد للمدير</h3><p style="margin:0 0 10px;line-height:1.8">إذا كانت مدرستك تستخدم <b>منصة المدير</b>، الصق هنا <b>رابطك الخاص</b> الذي وصلك من المدرسة (رابط المعلم). تصل شواهدك إلى ملفك عند المدير مرتبة على المعايير.</p>'+
+  function err(e){var c=e&&e.code;return c==="not_found"?"الرابط المحفوظ في التطبيق قديم أو أُلغي. اضغط «تغيير الرابط» والصق رابطك الحالي الذي وصلك من المدرسة.":c==="no_phone"?"رقم جوالك غير مسجل في منصة المدرسة. اطلب من الإدارة تسجيله.":c==="max_devices"?"رابطك مفعّل على أكبر عدد مسموح من الأجهزة. اطلب من الإدارة إلغاء جهاز قديم.":c==="forbidden"?"هذا الرابط خاص بإجراء واحد. الصق رابطك الخاص الكامل.":c==="bad_digits"?"الأرقام غير مطابقة لجوالك المسجل في المدرسة.":c==="too_many_attempts"?"محاولات كثيرة. انتظر ربع ساعة.":c==="expired"?"اشتراك المدرسة في منصة المدير منتهٍ.":c==="too_large"?"ملف أكبر من ١٠ ميجابايت.":c==="unsupported_type"?"نوع ملف غير مدعوم.":"تعذّر الاتصال. تحقق من الإنترنت ثم أعد المحاولة.";}
+  function ask(fresh){var k=fresh===true?"":g("mdr.tkey");
+    show('<h3 style="margin:0 0 8px">📤 إرسال الشواهد للمدير</h3><p style="margin:0 0 10px;line-height:1.8">إذا كانت مدرستك تستخدم <b>منصة المدير</b>، الصق هنا <b>رابطك الخاص</b> الذي وصلك من المدير. تصل شواهدك إلى ملفك عنده مرتبة على المعايير.</p>'+
       '<input id="mdrL" dir="ltr" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:10px;font-size:14px" placeholder="https://mudeer.pages.dev/#t=..." value="'+(k?"https://mudeer.pages.dev/#t="+k:"")+'">'+
-      '<p id="mdrM" style="min-height:22px;color:#B42318;margin:8px 0"></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="mdrGo">إرسال</button><button class="btn g sm" data-x>إغلاق</button></div>'+
+      '<label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="mdrA" checked style="width:auto;flex:none"> <span>أرسل شواهدي الجديدة تلقائيًا بعد الآن</span></label><p id="mdrM" style="min-height:22px;color:#B42318;margin:8px 0"></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="mdrGo">إضافة الرابط وإرسال شواهدي</button><button class="btn g sm" data-x>إغلاق</button></div>'+
       '<p style="font-size:12px;color:#667;margin:10px 0 0">يُرسل البنود الموثّقة (الوصف والمرفقات) فقط، والجديد أو المعدّل منذ آخر إرسال. بياناتك تبقى على جهازك كما هي.</p>');
-    box.querySelector("#mdrGo").onclick=function(){var key=keyOf(box.querySelector("#mdrL").value);if(!key){box.querySelector("#mdrM").textContent="الصق الرابط كاملًا كما وصلك.";return;}p("mdr.tkey",key);open_(key);};}
+    box.querySelector("#mdrGo").onclick=function(){var key=keyOf(box.querySelector("#mdrL").value);if(!key){box.querySelector("#mdrM").textContent="الصق رابطك الخاص الكامل كما وصلك (يبدأ بـ mudeer.pages.dev).";return;}NEXT={k:key,a:box.querySelector("#mdrA").checked};open_(key);};}
   function verify(key){show('<h3 style="margin:0 0 8px">🔒 تأكيد الهوية</h3><p style="line-height:1.8">لأول مرة على هذا الجهاز اكتب <b>آخر ٤ أرقام من رقم جوالك</b> المسجل لدى المدرسة.</p><input id="mdrD" inputmode="numeric" maxlength="4" style="width:160px;padding:10px;font-size:24px;text-align:center;letter-spacing:8px;border:1px solid #ccc;border-radius:10px"><p id="mdrM" style="min-height:22px;color:#B42318"></p><div style="display:flex;gap:8px"><button class="btn sm" id="mdrV">تأكيد</button><button class="btn g sm" data-x>إلغاء</button></div>');
     box.querySelector("#mdrV").onclick=function(){var d=box.querySelector("#mdrD").value.replace(/\D/g,"");if(d.length!==4){box.querySelector("#mdrM").textContent="اكتب ٤ أرقام";return;}
       call("/t/"+key+"/verify",{method:"POST",json:{last4:d}}).then(function(r){if(r.dev){var a=devs().filter(function(x){return x!==r.dev;});a.push(r.dev);p("mdr.tdevs",JSON.stringify(a.slice(-6)));}open_(key);}).catch(function(e){box.querySelector("#mdrM").textContent=err(e);});};}
   function open_(key){show('<p>جارٍ الاتصال بمنصة المدير…</p>');
-    call("/t/"+key).then(function(d){var t=d.teacher||{},sc=d.settings||{};run(key,t,sc);}).catch(function(e){if(e.code==="verify")return verify(key);show('<h3 style="margin:0 0 8px">تعذّر الإرسال</h3><p>'+err(e)+'</p><button class="btn g sm" data-x>إغلاق</button>');});}
-  function run(key,t,sc){var list=[],sn=sent();
+    call("/t/"+key).then(function(d){var t=d.teacher||{},sc=d.settings||{};if(d.scope)throw {code:"forbidden"};p("mdr.tkey",key);p("mdr.who",JSON.stringify({n:t.name||"",s:sc.school||""}));p("mdr.err","");if(NEXT&&NEXT.k===key)p("mdr.auto",NEXT.a?"1":"0");NEXT=null;lbl();run(key,t,sc);}).catch(function(e){if(e.code==="verify")return verify(key);show('<h3 style="margin:0 0 8px">تعذّر الإرسال</h3><p>'+err(e)+'</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="mdrChg">تغيير الرابط</button><button class="btn g sm" data-x>إغلاق</button></div>');box.querySelector("#mdrChg").onclick=function(){ask(true);};});}
+  // v3.10: الرابط يضيفه المعلم ويحذفه من «المزيد»، والإرسال التلقائي بعد إضافته فقط
+  var NEXT=null,BUSY=false,TM=0,BIG=10*1024*1024;
+  function who(){try{return JSON.parse(g("mdr.who")||"{}")||{};}catch(e){return {};}}
+  function pend(key){var list=[],sn=sent();
     EL.forEach(function(e,ei){e.b.forEach(function(txt,i){var k=KEY(e,i),it=S.it[k];if(!HAS(it))return;
       var sig=String(it.d||"")+"|"+(it.fl||[]).map(function(f){return f.id;}).join(",");if(sn[key+"|"+k]===sig)return;list.push({k:k,std:ei+1,title:String(typeof txt==="string"?txt:(txt&&txt.t)||""),note:String(it.d||""),fl:(it.fl||[]).slice(0,6),sig:sig});});});
-    if(!list.length){show('<h3 style="margin:0 0 8px">✓ لا جديد</h3><p>كل شواهدك الموثّقة وصلت سابقًا إلى ملفك عند مدير '+esc(sc.school||"المدرسة")+'.</p><div style="display:flex;gap:8px"><button class="btn g sm" data-x>إغلاق</button><button class="btn g sm" onclick="mdrSendAsk()">تغيير الرابط</button></div>');return;}
-    show('<h3 style="margin:0 0 8px">📤 إرسال '+AR(list.length)+' شاهد</h3><p>المعلم: <b>'+esc(t.name||"")+'</b> — '+esc(sc.school||"")+'</p><p id="mdrP">جارٍ التجهيز…</p><div style="height:8px;background:#eee;border-radius:8px"><i id="mdrB" style="display:block;height:8px;width:0;background:#0B6B55;border-radius:8px"></i></div>');
-    fileGetAll().then(function(all){var n=0,bad=0;
-      function one(){if(n>=list.length){if(bad)show('<h3 style="margin:0 0 8px">انتهى مع ملاحظات</h3><p>وصل '+AR(list.length-bad)+' شاهد، وتعذّر '+AR(bad)+'. اضغط «إرسال للمدير» مرة أخرى لإكمال الباقي.</p><button class="btn g sm" data-x>إغلاق</button>');
-          else show('<h3 style="margin:0 0 8px">✅ وصلت شواهدك</h3><p>أُرسل '+AR(list.length)+' شاهد إلى ملفك عند مدير '+esc(sc.school||"المدرسة")+'. عند أي إضافة أو تعديل اضغط «إرسال للمدير» مرة أخرى ويُرسل الجديد فقط.</p><button class="btn g sm" data-x>تم</button>');return;}
-        var x=list[n];var pe=box.querySelector("#mdrP");if(pe)pe.textContent="("+AR(n+1)+"/"+AR(list.length)+") "+x.title;var pb=box.querySelector("#mdrB");if(pb)pb.style.width=Math.round(n*100/list.length)+"%";
-        var att=[],fs=x.fl.map(function(f){return all[f.id];}).filter(function(r){return r&&r.blob&&r.blob.size<=10*1024*1024;});
-        var chain=fs.reduce(function(pr,r){return pr.then(function(){var nm=r.name||"file";return fetch(API+"/files",{method:"POST",headers:{"Content-Type":r.type||r.blob.type||"application/octet-stream","X-File-Name":encodeURIComponent(nm),"X-Key":"t:"+key},body:r.blob})
-          .then(function(q){return q.json();}).then(function(j){if(j&&j.id)att.push({id:j.id,name:nm,type:j.type,size:j.size});});});},Promise.resolve());
-        chain.then(function(){return call("/t/"+key+"/tevid/sw-"+x.k.replace(/[^A-Za-z0-9_-]/g,"_"),{method:"POST",json:{std:x.std,title:x.title,note:x.note.slice(0,1000),date:new Date().toISOString().slice(0,10),attachments:att,src:"shawahid"}});})
-          .then(function(){var s2=sent();s2[key+"|"+x.k]=x.sig;p("mdr.sent",JSON.stringify(s2));}).catch(function(){bad++;}).then(function(){n++;one();});}
-      one();});}
+    return list;}
+  // يرسل القائمة واحدًا واحدًا، ويتوقف إن حُذف الرابط أو تغيّر
+  function push(key,list,step){BUSY=true;var res={ok:0,bad:0,skip:0,code:""};
+    return fileGetAll().then(function(all){return list.reduce(function(pr,x,n){return pr.then(function(){if(res.code||g("mdr.tkey")!==key)return;if(step)step(n,x);
+      var att=[],fs=x.fl.map(function(f){return all[f.id];}).filter(function(r){return r&&r.blob;});
+      return fs.reduce(function(q,r){return q.then(function(){if(r.blob.size>BIG){res.skip++;return;}var nm=r.name||"file";
+          return fetch(API+"/files",{method:"POST",headers:{"Content-Type":r.type||r.blob.type||"application/octet-stream","X-File-Name":encodeURIComponent(nm),"X-Key":"t:"+key},body:r.blob}).then(function(a){return a.json();})
+            .then(function(j){if(j&&j.id)att.push({id:j.id,name:nm,type:j.type,size:j.size});else if(j&&(j.error==="unsupported_type"||j.error==="too_large"||j.error==="empty"))res.skip++;else{var e=new Error("file");e.code=(j&&j.error)||"err";throw e;}});});},Promise.resolve())
+        .then(function(){return call("/t/"+key+"/tevid/sw-"+x.k.replace(/[^A-Za-z0-9_-]/g,"_"),{method:"POST",json:{std:x.std,title:x.title,note:x.note.slice(0,1000),date:new Date().toISOString().slice(0,10),attachments:att,src:"shawahid"}});})
+        .then(function(){var s2=sent();s2[key+"|"+x.k]=x.sig;p("mdr.sent",JSON.stringify(s2));res.ok++;p("mdr.at",String(Date.now()));})
+        .catch(function(e){res.bad++;if(["not_found","verify","forbidden","no_phone","expired","unauthorized"].indexOf(e&&e.code)>=0)res.code=e.code;});});},Promise.resolve());})
+      .then(function(){BUSY=false;lbl();return res;},function(e){BUSY=false;throw e;});}
+  function run(key,t,sc){if(BUSY){show('<h3 style="margin:0 0 8px">📤 الإرسال جارٍ الآن</h3><p>شواهدك تُرسل في الخلفية، انتظر قليلًا.</p><button class="btn g sm" data-x>إغلاق</button>');return;}
+    var list=pend(key),sch=esc(sc.school||"المدرسة"),au=g("mdr.auto")==="1"?'<p>✓ الإرسال التلقائي مفعّل: أي شاهد تضيفه يصل وحده.</p>':"";
+    if(!list.length){show('<h3 style="margin:0 0 8px">✓ لا جديد</h3><p>كل شواهدك الموثّقة وصلت إلى ملفك عند مدير '+sch+'.</p>'+au+'<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn g sm" data-x>إغلاق</button><button class="btn g sm" data-mdrl>الرابط والإعدادات</button></div>');return;}
+    show('<h3 style="margin:0 0 8px">📤 إرسال '+AR(list.length)+' شاهد</h3><p>المعلم: <b>'+esc(t.name||"")+'</b> — '+sch+'</p><p id="mdrP">جارٍ التجهيز…</p><div style="height:8px;background:#eee;border-radius:8px"><i id="mdrB" style="display:block;height:8px;width:0;background:#0B6B55;border-radius:8px"></i></div>');
+    push(key,list,function(n,x){var pe=box.querySelector("#mdrP");if(pe)pe.textContent="("+AR(n+1)+"/"+AR(list.length)+") "+x.title;var pb=box.querySelector("#mdrB");if(pb)pb.style.width=Math.round(n*100/list.length)+"%";})
+      .then(function(q){var sk=q.skip?'<p>لم يُرسل '+AR(q.skip)+' مرفق لأن حجمه أكبر من ١٠ ميجابايت أو نوعه غير مدعوم.</p>':"";
+        if(q.ok<list.length)show('<h3 style="margin:0 0 8px">انتهى مع ملاحظات</h3><p>وصل '+AR(q.ok)+' شاهد، وتعذّر '+AR(list.length-q.ok)+'. '+(q.code?err({code:q.code}):"اضغط «إرسال شواهدي» مرة أخرى لإكمال الباقي.")+'</p>'+sk+'<button class="btn g sm" data-x>إغلاق</button>');
+        else show('<h3 style="margin:0 0 8px">✅ وصلت شواهدك</h3><p>أُرسل '+AR(list.length)+' شاهد إلى ملفك عند مدير '+sch+'.</p>'+(au||'<p>عند أي إضافة اضغط «إرسال شواهدي» مرة أخرى ويُرسل الجديد فقط.</p>')+sk+'<button class="btn g sm" data-x>تم</button>');})
+      .catch(function(e){show('<h3 style="margin:0 0 8px">تعذّر الإرسال</h3><p>'+err(e)+'</p><button class="btn g sm" data-x>إغلاق</button>');});}
+  // الإرسال التلقائي: بعد نصف دقيقة من آخر تعديل، وعند فتح التطبيق
+  function auto(ms){clearTimeout(TM);if(g("mdr.auto")!=="1"||!g("mdr.tkey"))return;TM=setTimeout(function(){var key=g("mdr.tkey");
+    if(g("mdr.auto")!=="1"||!key||document.body.classList.contains("role")||(typeof DEMO!=="undefined"&&DEMO)||navigator.onLine===false)return;if(BUSY)return auto(15000);if(box&&!box.hidden)return auto(15000);
+    var list=pend(key);if(!list.length)return;
+    push(key,list).then(function(q){if(q.code){p("mdr.err",q.code);p("mdr.auto","0");lbl();toast("توقف الإرسال إلى منصة المدير. راجع «المزيد» ← «رابط منصة المدير».");}
+      else if(q.ok)toast("✓ وصل "+AR(q.ok)+" شاهد إلى منصة المدير");}).catch(function(){});},ms);}
+  function label(){if(!g("mdr.tkey"))return "أضف رابطك لتصل شواهدك تلقائيًا";if(g("mdr.err"))return "⚠️ يحتاج مراجعة: اضغط هنا";var w=who();return esc((w.s?"مرتبط بـ "+w.s:"مرتبط")+(g("mdr.auto")==="1"?" · إرسال تلقائي":" · إرسال يدوي"));}
+  function lbl(){var e=document.getElementById("mdrSub");if(e)e.innerHTML=label();}
+  function unlink(){show('<h3 style="margin:0 0 8px">حذف الرابط؟</h3><p style="line-height:1.8">يتوقف الإرسال إلى منصة المدير من هذا الجهاز. شواهدك في التطبيق تبقى كما هي، وما وصل للمدير سابقًا يبقى عنده.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="mdrDel" style="background:#B42318;border-color:#B42318;color:#fff">حذف الرابط</button><button class="btn g sm" data-x>إلغاء</button></div>');
+    box.querySelector("#mdrDel").onclick=function(){clearTimeout(TM);["mdr.tkey","mdr.who","mdr.auto","mdr.err","mdr.st","mdr.stAt","mdr.at"].forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});box.hidden=true;lbl();try{renderDash();}catch(e){}toast("حُذف الرابط من هذا الجهاز");};}
+  function manage(){var k=g("mdr.tkey");if(!k)return ask(true);var w=who(),at=Number(g("mdr.at")||0),n=pend(k).length,er=g("mdr.err");
+    show('<h3 style="margin:0 0 8px">🔗 رابط منصة المدير</h3>'+(er?'<p style="color:#B42318">'+err({code:er==="verify"?"":er})+(er==="verify"?' اضغط «أرسل الآن» لتأكيد هويتك من جديد.':"")+'</p>':"")+
+      '<p style="line-height:1.9;margin:0 0 6px">'+(w.n||w.s?'<b>'+esc(w.n||"")+'</b>'+(w.s?' — '+esc(w.s):""):"الرابط محفوظ على هذا الجهاز.")+'<br>'+(at?'آخر إرسال: '+esc(new Date(at).toLocaleString("ar-SA-u-ca-islamic-umalqura",{day:"numeric",month:"long",hour:"numeric",minute:"2-digit"}))+' · ':"")+(n?AR(n)+' شاهد لم يُرسل بعد':"كل شواهدك مرسلة")+'</p>'+
+      '<label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" id="mdrA2" style="width:auto;flex:none" '+(g("mdr.auto")==="1"?"checked":"")+'> <span>أرسل شواهدي الجديدة تلقائيًا</span></label>'+
+      '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-dmdr>أرسل الآن</button><button class="btn g sm" id="mdrChg">تغيير الرابط</button><button class="btn g sm" id="mdrUn" style="color:#B42318">حذف الرابط</button><button class="btn g sm" data-x>إغلاق</button></div>');
+    box.querySelector("#mdrA2").onchange=function(){p("mdr.auto",this.checked?"1":"0");if(this.checked)p("mdr.err","");lbl();auto(3000);};box.querySelector("#mdrChg").onclick=function(){ask(true);};box.querySelector("#mdrUn").onclick=unlink;}
+  document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("[data-mdrl]")){e.preventDefault();manage();}});
+  var _svm=save;save=function(){var x=_svm.apply(this,arguments);auto(window.MDR_WAIT||30000);return x;};
+  window.mdrLabel=label;lbl();auto(window.MDR_WAIT||8000);
   document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("[data-dmdr]")){e.preventDefault();var k=g("mdr.tkey");if(k)open_(k);else ask();}});
   window.mdrSendAsk=ask;
   window.mdrStatus=function(){var k=g("mdr.tkey");if(!k)return Promise.resolve(false);return call("/t/"+k).then(function(d){var st={};(d.tevid||[]).forEach(function(e){var mm=/^sw-(\d+)_(\d+)$/.exec(e.id||"");if(!mm)return;st[mm[1]+"."+mm[2]]={seen:!!e.seen,note:String(e.mgrNote||"")};});p("mdr.st",JSON.stringify(st));return true;}).catch(function(){return false;});};
